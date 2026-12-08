@@ -23,7 +23,7 @@
 /* The pane's head: ‹ back, the title, its button (Edit) */
 .w-phead{display:grid;justify-items:start;gap:2px}
 .w-phead:empty{display:none}
-.w-pth{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 16px 12px;width:100%}
+.w-pth{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 20px;width:100%}
 .w-pth h4{font-size:22px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
 .w-phead .w-sback{margin:0 0 8px 10px;min-height:32px}
 #set-act{display:inline-flex;gap:16px}
@@ -251,7 +251,7 @@ label.w-btn{cursor:pointer;position:relative}
 .w-main > .w-head + .w-plabel{margin-top:14px}
 .w-main > .w-setver{text-align:center;margin-top:20px;font-size:var(--fs-foot)}
 .w-setroot{display:grid}
-.w-setroot > .w-glh{padding-top:0}
+.w-setroot > .w-glh{padding-top:0;padding-inline:0}
 .w-setroot > .w-gl + .w-glh{margin-top:22px}
 .w-setroot > .w-glh:first-child{padding-top:0}
 .w-setroot > .w-setver{text-align:center;margin-top:20px;font-size:var(--fs-foot)}
@@ -274,13 +274,13 @@ label.w-btn{cursor:pointer;position:relative}
   .w-pane .w-gr.w-gperiod{flex-wrap:wrap;row-gap:8px}
   .w-pane .w-gr.w-gperiod > .k{flex:1 1 100%}
   .w-pane .w-gr.w-gperiod .w-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
-  /* The large title sits right on its first group, as in iOS Settings */
-  .w-shead{margin-bottom:-6px;gap:0}
+  /* The large title keeps a clear gap above its first group, as in iOS Settings */
+  .w-shead{margin-bottom:4px;gap:0}
   .w-pane > .w-glh:first-child{padding-top:0}
   .w-setroot > .w-glh:first-child{padding-top:14px}
   .w-setroot > .w-gl + .w-glh{margin-top:18px}
-  #main.w-subpage .w-shead{margin-bottom:0}
-  #main.w-subpage .w-shero{margin-top:-4px}
+  #main.w-subpage .w-shead{margin-bottom:4px}
+  #main.w-subpage .w-shero{margin-top:0}
   .w-shero > .w-av{width:84px;height:84px;font-size:36px}
   .w-shero > .w-ico{width:72px;height:72px;border-radius:18px}
   .w-shero > .w-ico svg.i{width:34px;height:34px}
@@ -438,13 +438,13 @@ label.w-btn{cursor:pointer;position:relative}
 :is(.w-pane,.w-sec) > .w-glh + *{margin-top:0}
 :is(.w-pane,.w-sec) > * + .w-glf{margin-top:0}
 :is(.w-pane,.w-sec) > .w-glf + .w-glf{margin-top:2px}
-:is(.w-pane,.w-sec) > .w-glh{padding:0 16px 8px}
+:is(.w-pane,.w-sec) > .w-glh{padding:0 0 8px}
 :is(.w-pane,.w-sec) > .w-glf{padding:8px 16px 0}
 /* wally.css spaces two groups 14px apart (.w-gl + .w-gl): in a pane they keep the pane's rhythm */
 :is(.w-pane,.w-sec) > .w-gl + .w-gl{margin-top:20px}
 /* A labelled group (Export) is a section too, its label inset like every other group label */
 :is(.w-pane,.w-sec) > * + .w-sgroup{margin-top:30px}
-.w-pane > .w-sgroup > .w-glabel{padding:0 16px 8px}
+.w-pane > .w-sgroup > .w-glabel{padding:0 0 8px}
 /* An item's picture and name, then its rows: the same room as above a section */
 .w-pane > .w-shero{margin-bottom:0}
 .w-pane > .w-shero + *{margin-top:30px}
@@ -458,8 +458,8 @@ label.w-btn{cursor:pointer;position:relative}
   :is(.w-pane,.w-sec) > .w-glf + .w-glf{margin-top:2px}
   :is(.w-pane,.w-sec) > .w-gl + .w-gl{margin-top:18px}
   .w-pane > .w-shero + *{margin-top:26px}
-  /* The large title sits close over the pane (its list adds 16px): 12px to the first group or label */
-  .w-shead{margin-bottom:-4px}
+  /* The page's grid adds 16px: 4px here gives the first group or label 20px under the large title */
+  .w-shead{margin-bottom:4px}
 }
 /* Steps in a sheet (two-step sign-in): an accent circle with the number, the step in the sheet's own text size */
 .w-shstep{display:flex;align-items:center;gap:10px;padding:0 4px;margin-top:10px}

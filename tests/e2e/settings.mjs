@@ -886,11 +886,11 @@ await P.page.waitForSelector("#dlg .w-alert");
 const dlgBox = await P.page.locator("#dlg .w-alert").boundingBox();
 ok(dlgBox.y + dlgBox.height > 780 && /Remove Ana/.test(await P.page.textContent("#dlg [data-dlg-ok]")), "phone: removing is an action sheet at the bottom, Remove Ana in it");
 await P.page.click("#dlg [data-dlg-x]");
-// The large title sits right on its first group; a category's delete is a short sheet with where its transactions go as a row
+// The large title has room above its first group; a category's delete is a short sheet with where its transactions go as a row
 await P.page.goto(BASE + "/settings/tags", { waitUntil: "networkidle" });
 await P.page.waitForSelector("#set-pane .w-gl");
 const gap = await P.page.evaluate(() => document.querySelector("#set-pane .w-gl").getBoundingClientRect().top - document.querySelector("#set-title").getBoundingClientRect().bottom);
-ok(gap >= 4 && gap <= 16, "phone: the title sits right above its first group (" + Math.round(gap) + " px)");
+ok(gap >= 18 && gap <= 24, "phone: the title has room above its first group (" + Math.round(gap) + " px)");
 await P.page.goto(BASE + "/settings/categories/Rent", { waitUntil: "networkidle" });
 await P.page.waitForSelector("#set-pane .w-shero");
 await P.page.click('#set-pane [data-act="delete"]');
