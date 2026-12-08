@@ -241,6 +241,28 @@ try {
     noErrors(page, "Ana signs in");
   }
 
+  // A page bookmarked, or left before signing out: signing in comes back to it
+  {
+    const page = await open(demo.base, { person: "1" });
+    await page.goto(demo.base + "/transactions?q=Mercadona", { waitUntil: "networkidle" });
+    await page.waitForSelector("#si-in");
+    await page.fill("#si-in", "household1");
+    await page.press("#si-in", "Enter");
+    ok(await appShown(page), "bookmark: signing in from a bookmarked page opens the app");
+    ok(await page.evaluate(() => location.pathname + location.search) === "/transactions?q=Mercadona", "bookmark: and comes back to it, search and all");
+    ok(await page.getAttribute("#main", "data-page") === "transactions", "bookmark: on Transactions, not Summary");
+    // Signed out from there, the next sign-in comes back too (the address is "/" while signing in)
+    await page.evaluate(() => import("/js/shell.js").then((m) => m.signOut()));
+    await page.waitForSelector("#si-in");
+    ok(new URL(page.url()).pathname === "/", "sign out: the sign-in page is the app's front page");
+    await page.fill("#si-in", "household1");
+    await page.press("#si-in", "Enter");
+    ok(await appShown(page), "sign in again: the app opens");
+    ok(await page.evaluate(() => location.pathname + location.search) === "/transactions?q=Mercadona", "sign in again: back on the page signed out from, search and all");
+    noErrors(page, "bookmark and sign-out");
+    await page.context().close();
+  }
+
   // Signed-in browsers: who is on each
   {
     const page = alex;

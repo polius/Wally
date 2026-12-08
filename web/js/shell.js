@@ -24,6 +24,26 @@ let pageName = "";
 let pageToken = 0;
 let opened = false;    // false while the frame from last time is up and the data is on its way
 
+/* Where Wally was, to come back to it after signing in. In this tab only: signing in in another
+   tab, or after closing this one, follows that tab's own page or the bookmark. The address alone
+   is not enough: signing out returns to the app's front page, and a home-screen launch does too. */
+const RETURN = "wally.returnTo";
+function appPath(path) {
+  if (!path) return null;
+  try {
+    const u = new URL(path, location.origin);
+    if (u.origin !== location.origin || u.pathname === "/api" || u.pathname.startsWith("/api/")) return null;
+    return u.pathname + u.search + u.hash;
+  } catch (e) { return null; }
+}
+export function rememberPath(path) {
+  const p = appPath(path || location.pathname + location.search + location.hash);
+  try { if (p) sessionStorage.setItem(RETURN, p); } catch (e) { /* fine */ }
+}
+export function lastPath() {
+  try { return appPath(sessionStorage.getItem(RETURN)); } catch (e) { return null; }
+}
+
 /* ---------- routing ---------- */
 export function route(path) {
   const [p, query] = (path || location.pathname + location.search).split("?");
@@ -39,6 +59,7 @@ export function navigate(path, opts) {
 }
 export async function show(first) {
   if (first) opened = true;
+  rememberPath();
   if (!opened) return;  // A click on the frame before the data is here: the address changed, and the first show opens it
   const r = route();
   const token = ++pageToken;
@@ -341,6 +362,8 @@ export function initShell() {
 }
 export { MOD };
 export async function signOut() {
+  // Come back to this page after whoever is next signs in
+  rememberPath();
   forgetFrame();
   // An encrypted household's key and copy leave this browser with you
   try { if (localStorage.getItem("wally.vault") === "1") await (await import("./vault/session.js")).forget(); } catch (e) { /* signing out anyway */ }
