@@ -531,7 +531,8 @@ ok((await api("GET", "/api-keys")).data.length === 0, "a key is deleted after co
 /* ======================================================================= */
 section("Appearance");
 await pane("appearance");
-ok(!/Week starts on|Time zone|About/.test(await paneText()), "only Theme");
+ok(!/Week starts on|Time zone|About/.test(await paneText()) && /Default period/.test(await paneText()), "only Theme and Default period");
+ok(await page.getAttribute('#ap-period [data-v="month"]', "aria-pressed") === "true", "the default period is This month");
 await page.click('#ap-theme [data-v="dark"]');
 ok(await page.getAttribute("html", "data-theme") === "dark", "Dark applies at once");
 await page.waitForFunction(() => /Dark/.test(document.querySelector('#set-nav a[data-pane="appearance"] .v').textContent));
@@ -541,6 +542,43 @@ await page.click('#ap-theme [data-v="light"]');
 ok(await page.getAttribute("html", "data-theme") === "light", "Light");
 await page.click('#ap-theme [data-v="auto"]');
 ok(await page.getAttribute("html", "data-theme") === null, "Auto follows the device");
+
+// The default period: Summary and Transactions open on it; an address still wins
+await page.click('#ap-period [data-v="all"]');
+await page.waitForFunction(() => document.querySelector('#ap-period [data-v="all"]').getAttribute("aria-pressed") === "true");
+ok((await api("GET", "/me/prefs")).data.defaultPeriod === "all", "All time is the default for this person");
+await page.goto(BASE + "/");
+await page.waitForSelector("#s-title");
+ok((await page.textContent("#s-title")).trim() === "All time", "Summary opens on All time");
+const prev = new Date(); prev.setDate(1); prev.setMonth(prev.getMonth() - 1);
+const prevQ = prev.getFullYear() + "-" + String(prev.getMonth() + 1).padStart(2, "0");
+const prevName = new Intl.DateTimeFormat("en", { month: "long" }).format(prev);
+await page.goto(BASE + "/transactions?month=" + prevQ);
+await page.waitForSelector("#tx-title");
+ok((await page.textContent("#tx-title")).startsWith(prevName), "a month in the address still wins over the default");
+await page.goto(BASE + "/transactions");
+await page.waitForSelector("#tx-title");
+ok((await page.textContent("#tx-title")).startsWith("All time"), "Transactions opens on All time");
+
+await page.goto(BASE + "/settings/appearance");
+await page.waitForSelector("#ap-period");
+await page.click('#ap-period [data-v="year"]');
+await page.waitForFunction(() => document.querySelector('#ap-period [data-v="year"]').getAttribute("aria-pressed") === "true");
+ok((await api("GET", "/me/prefs")).data.defaultPeriod === "year", "This year is the default for this person");
+const year = String(new Date().getFullYear());
+await page.goto(BASE + "/");
+await page.waitForSelector("#s-title");
+ok((await page.textContent("#s-title")).trim() === year, "Summary opens on This year");
+await page.goto(BASE + "/transactions");
+await page.waitForSelector("#tx-title");
+ok((await page.textContent("#tx-title")).startsWith(year), "Transactions opens on This year");
+
+// Back to This month, for the rest of the run
+await page.goto(BASE + "/settings/appearance");
+await page.waitForSelector("#ap-period");
+await page.click('#ap-period [data-v="month"]');
+await page.waitForFunction(() => document.querySelector('#ap-period [data-v="month"]').getAttribute("aria-pressed") === "true");
+ok((await api("GET", "/me/prefs")).data.defaultPeriod === "month", "This month is the default again");
 
 /* ======================================================================= */
 section("Language");

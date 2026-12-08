@@ -226,6 +226,7 @@
  },
  "Decides when a new day starts for recurring transactions and the nightly backup. This browser is in {zone}.": "Bestimmt, wann für wiederkehrende Transaktionen und das nächtliche Backup ein neuer Tag beginnt. Dieser Browser ist in {zone}.",
  "Decide…": "Entscheiden…",
+ "Default period": "Standardzeitraum",
  "Delete": "Löschen",
  "Delete #{name}": "#{name} löschen",
  "Delete #{name}?": "#{name} löschen?",

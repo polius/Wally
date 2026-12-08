@@ -234,6 +234,7 @@
  },
  "Decides when a new day starts for recurring transactions and the nightly backup. This browser is in {zone}.": "Определяет, когда начинается новый день для регулярных транзакций и ночной резервной копии. Часовой пояс этого браузера: {zone}.",
  "Decide…": "Решить…",
+ "Default period": "Период по умолчанию",
  "Delete": "Удалить",
  "Delete #{name}": "Удалить #{name}",
  "Delete #{name}?": "Удалить #{name}?",

@@ -226,6 +226,7 @@
  },
  "Decides when a new day starts for recurring transactions and the nightly backup. This browser is in {zone}.": "तय करता है कि आवर्ती लेन-देन और रात के बैकअप के लिए नया दिन कब शुरू होता है। यह ब्राउज़र {zone} में है।",
  "Decide…": "तय करें…",
+ "Default period": "डिफ़ॉल्ट अवधि",
  "Delete": "हटाएँ",
  "Delete #{name}": "#{name} हटाएँ",
  "Delete #{name}?": "#{name} हटाएँ?",

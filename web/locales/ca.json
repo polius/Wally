@@ -230,6 +230,7 @@
  },
  "Decides when a new day starts for recurring transactions and the nightly backup. This browser is in {zone}.": "Decideix quan comença un dia nou per a les transaccions recurrents i la còpia nocturna. Aquest navegador és a {zone}.",
  "Decide…": "Decideix…",
+ "Default period": "Període predeterminat",
  "Delete": "Elimina",
  "Delete #{name}": "Elimina #{name}",
  "Delete #{name}?": "Vols eliminar #{name}?",

@@ -1,8 +1,9 @@
 /* Summary's range: a month, a year, all time or a custom range, the period it is compared with,
    the Custom Range sheet, and links into Transactions that keep the range. ‹ › step a month (or a
-   year). Wally opens on the current month: a range picked stays while Wally is open, as Summary is left
-   and come back to, and is forgotten when it's opened again (startFresh). */
-import { t, tn, esc, TODAY, START, ds, dim, ym, ymAdd, span, addD, mmin, mmax, monthName, monthIn, monthYear, F, dlab, dows, wkOff, icon, num, LANG } from "../../core.js";
+   year). Wally opens on the person's default period (Settings › Appearance): a range picked stays
+   while Wally is open, as Summary is left and come back to, and is forgotten when it's opened
+   again (startFresh). */
+import { t, tn, esc, defaultPeriod, TODAY, START, ds, dim, ym, ymAdd, span, addD, mmin, mmax, monthName, monthIn, monthYear, F, dlab, dows, wkOff, icon, num, LANG } from "../../core.js";
 import { openDialog } from "../../ui.js";
 import { navigate } from "../../shell.js";
 
@@ -18,15 +19,22 @@ export const view = {
 };
 
 /* Summary shown again: in Month mode, the current month (another one comes from the address); a
-   custom range ends today at the latest */
+   custom range ends today at the latest. The first time in a session, it opens on the person's default. */
+let fresh = true;
 export function loadRange() {
   view.ym = ym(TODAY);
   view.y = +TODAY.slice(0, 4);
+  if (fresh) { fresh = false; setMode(defaultPeriod()); }
   if (view.custom) view.custom = [view.custom[0], mmin(view.custom[1], TODAY)];
 }
-/* Wally opened again: the current month, whatever was shown before */
+/* Wally opened again: the person's default period, whatever was shown before */
 export function startFresh() {
-  Object.assign(view, { mode: "month", ym: ym(TODAY), y: +TODAY.slice(0, 4), custom: null });
+  setMode(defaultPeriod());
+}
+/* The default changed in Settings: the next visit to Summary follows it */
+export function resetToDefault() {
+  fresh = false;
+  setMode(defaultPeriod());
 }
 // Before, the range was kept on the browser across launches: that copy goes
 try { localStorage.removeItem("wally.dash.range"); } catch (e) { /* fine */ }

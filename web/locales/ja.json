@@ -222,6 +222,7 @@
  },
  "Decides when a new day starts for recurring transactions and the nightly backup. This browser is in {zone}.": "定期取引と毎晩のバックアップで、1日の始まりを決めます。このブラウザは{zone}です。",
  "Decide…": "選択…",
+ "Default period": "既定の期間",
  "Delete": "削除",
  "Delete #{name}": "#{name}を削除",
  "Delete #{name}?": "#{name}を削除しますか？",

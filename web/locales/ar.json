@@ -242,6 +242,7 @@
  },
  "Decides when a new day starts for recurring transactions and the nightly backup. This browser is in {zone}.": "يحدد متى يبدأ يوم جديد للمعاملات المتكررة والنسخ الاحتياطي الليلي. هذا المتصفح في المنطقة {zone}.",
  "Decide…": "قرّر…",
+ "Default period": "الفترة الافتراضية",
  "Delete": "حذف",
  "Delete #{name}": "حذف #{name}",
  "Delete #{name}?": "حذف #{name}؟",

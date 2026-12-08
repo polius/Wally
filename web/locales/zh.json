@@ -222,6 +222,7 @@
  },
  "Decides when a new day starts for recurring transactions and the nightly backup. This browser is in {zone}.": "决定定期交易和每晚备份何时算作新的一天。此浏览器位于{zone}。",
  "Decide…": "请选择…",
+ "Default period": "默认期间",
  "Delete": "删除",
  "Delete #{name}": "删除 #{name}",
  "Delete #{name}?": "删除 #{name}？",

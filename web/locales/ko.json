@@ -222,6 +222,7 @@
  },
  "Decides when a new day starts for recurring transactions and the nightly backup. This browser is in {zone}.": "반복 거래와 야간 백업에서 하루가 시작되는 기준이에요. 이 브라우저는 {zone} 시간대예요.",
  "Decide…": "선택…",
+ "Default period": "기본 기간",
  "Delete": "삭제",
  "Delete #{name}": "#{name} 삭제",
  "Delete #{name}?": "#{name} 태그를 삭제할까요?",
