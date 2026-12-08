@@ -1,6 +1,6 @@
 /* Transactions: what is shown. The view state, the search language, the range and the filter.
    Nothing here touches the page; it only works out which transactions to show. */
-import { state, t, F, LANG, ds, dim, ym, pad, TODAY, START, dlab, monthYear, amt, pname, person, parseAmt, f, fold } from "../../core.js";
+import { state, t, F, LANG, defaultPeriod, ds, dim, ym, pad, TODAY, START, dlab, monthYear, amt, pname, person, parseAmt, f, fold } from "../../core.js";
 
 /* The view state. It lives as long as the app does; mount() resets it from the address. */
 export const S = {
@@ -25,7 +25,7 @@ export const S = {
 };
 export function resetView() {
   Object.assign(S, {
-    mode: "month", ym: ym(TODAY), y: +TODAY.slice(0, 4), custom: null, searchAll: true, q: "", type: "all", cats: new Set(), shared: false, who: null, sort: "date",
+    mode: defaultPeriod(), ym: ym(TODAY), y: +TODAY.slice(0, 4), custom: null, searchAll: true, q: "", type: "all", cats: new Set(), shared: false, who: null, sort: "date",
     day: null, view: "list", calDay: null, sel: null, open: false, selMode: false, picked: new Set(),
   });
 }
@@ -188,10 +188,21 @@ export function fromQuery(q) {
   const day = q.get("day");
   const okDay = (s) => /^\d{4}-\d\d-\d\d$/.test(s || "");
   // Links from before 3 months and 12 months were retired open as Month and Year
-  const mode = { "3m": "month", "12m": "year" }[q.get("mode")] || q.get("mode");
-  if (RANGES.includes(mode) || mode === "custom") S.mode = mode;
-  if (S.mode === "year" && /^(19|20)\d\d$/.test(q.get("year") || "") && +q.get("year") <= +TODAY.slice(0, 4)) S.y = +q.get("year");
-  if (/^\d{4}-\d\d$/.test(q.get("month") || "")) { const [y, m] = q.get("month").split("-").map(Number); if (m >= 1 && m <= 12) S.ym = [y, m]; }
+  const raw = q.get("mode");
+  const mode = { "3m": "month", "12m": "year" }[raw] || raw;
+  const explicit = RANGES.includes(mode) || mode === "custom" ? mode : null;
+  if (explicit) S.mode = explicit;
+  // A plain month or year in the address still says which period to show, whatever the default
+  const yq = q.get("year");
+  if (/^(19|20)\d\d$/.test(yq || "") && +yq <= +TODAY.slice(0, 4)) {
+    S.y = +yq;
+    if (!explicit) S.mode = "year";
+  }
+  const mq = q.get("month");
+  if (/^\d{4}-\d\d$/.test(mq || "")) {
+    const [y, m] = mq.split("-").map(Number);
+    if (m >= 1 && m <= 12) { S.ym = [y, m]; if (!explicit) S.mode = "month"; }
+  }
   if (S.mode === "custom") {
     const a = q.get("from"), b = q.get("to");
     if (okDay(a) && okDay(b)) S.custom = a <= b ? [a, b] : [b, a];

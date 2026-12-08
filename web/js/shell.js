@@ -161,19 +161,19 @@ export function renderSide() {
     (meb ? '<div class="w-me">' + meb + "</div>" : "") + "</div>";
 }
 
-/* The theme, a click away: Auto, Light or Dark, as Settings › Appearance sets it. In the sidebar a row under Settings
+/* The theme, a click away: Auto, Light or Dark, as Settings › Appearance sets it. In the sidebar a Theme row under Settings
    with a menu that opens upward (beside the rail when it is folded); on phones a switch in the person menu */
 const THEMES = [["auto", "l-sun-moon", () => t("Auto")], ["light", "sun", () => t("Light")], ["dark", "moon", () => t("Dark")]];
 const themeOf = () => THEMES.find((x) => x[0] === theme()) || THEMES[0];
 function themeButton() {
   const [, ic, name] = themeOf();
   const items = THEMES.map(([k, i, n]) => '<button type="button" role="menuitemradio" data-theme-set="' + k + '" aria-checked="' + (k === themeOf()[0]) + '">' + icon(i) + "<span>" + esc(n()) + "</span></button>").join("");
-  return '<div class="w-thw"><button type="button" class="w-thb" data-menu="theme" aria-haspopup="menu" aria-expanded="false" aria-label="' + esc(t("Appearance") + ": " + name()) + '" data-hint="' + esc(t("Appearance")) + '" data-hint-sub="' + esc(name()) + '">' +
-    icon(ic) + '<span class="w-lbl">' + esc(t("Appearance")) + '</span><span class="w-lbl w-thv">' + esc(name()) + "</span></button>" +
-    '<div class="w-menu w-memenu w-thmenu" role="menu" aria-label="' + esc(t("Appearance")) + '" hidden>' + items + "</div></div>";
+  return '<div class="w-thw"><button type="button" class="w-thb" data-menu="theme" aria-haspopup="menu" aria-expanded="false" aria-label="' + esc(t("Theme") + ": " + name()) + '" data-hint="' + esc(t("Theme")) + '" data-hint-sub="' + esc(name()) + '">' +
+    icon(ic) + '<span class="w-lbl">' + esc(t("Theme")) + '</span><span class="w-lbl w-thv">' + esc(name()) + "</span></button>" +
+    '<div class="w-menu w-memenu w-thmenu" role="menu" aria-label="' + esc(t("Theme")) + '" hidden>' + items + "</div></div>";
 }
 function themeSwitch() {
-  return '<div class="w-menuseg w-ponly" role="group" aria-label="' + esc(t("Appearance")) + '">' + THEMES.map(([k, i, n]) =>
+  return '<div class="w-menuseg w-ponly" role="group" aria-label="' + esc(t("Theme")) + '">' + THEMES.map(([k, i, n]) =>
     '<button type="button" role="menuitemradio" data-theme-set="' + k + '" aria-checked="' + (k === themeOf()[0]) + '">' + icon(i) + "<span>" + esc(n()) + "</span></button>").join("") + "</div>";
 }
 /* Picked anywhere (the sidebar, the person menu, Settings): every place that shows it follows. The person menu's

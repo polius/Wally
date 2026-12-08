@@ -267,6 +267,11 @@ export const state = {
   prefs: {},
   scope: "all",          // "all" or a person key
 };
+/* The period Summary and Transactions open on, picked in Settings › Appearance */
+export function defaultPeriod() {
+  const p = state.prefs && state.prefs.defaultPeriod;
+  return p === "year" || p === "all" ? p : "month";
+}
 export function personKey(id) { return id === null || id === undefined ? null : String(id); }
 export function person(key) { return state.people.find((p) => String(p.id) === String(key)) || null; }
 export function pname(key) { if (key === null || key === undefined || key === "shared") return t("Shared"); const p = person(key); return p ? p.name : t("Someone"); }
