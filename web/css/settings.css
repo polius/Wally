@@ -439,7 +439,7 @@ label.w-btn{cursor:pointer;position:relative}
 :is(.w-pane,.w-sec) > * + .w-glf{margin-top:0}
 :is(.w-pane,.w-sec) > .w-glf + .w-glf{margin-top:2px}
 :is(.w-pane,.w-sec) > .w-glh{padding:0 0 8px}
-:is(.w-pane,.w-sec) > .w-glf{padding:8px 16px 0}
+:is(.w-pane,.w-sec) > .w-glf{padding:8px 0 0}
 /* wally.css spaces two groups 14px apart (.w-gl + .w-gl): in a pane they keep the pane's rhythm */
 :is(.w-pane,.w-sec) > .w-gl + .w-gl{margin-top:20px}
 /* A labelled group (Export) is a section too, its label inset like every other group label */
