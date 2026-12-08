@@ -2,7 +2,7 @@
 import * as core from "./core.js";
 import { $, t, state, GET, loadAll, loadLanguage, on, person, refreshToday, esc, TODAY, F, T } from "./core.js";
 import { initToast, initDialogs } from "./ui.js";
-import { initShell, show, setHandlers, signOut, refresh, navigate, currentPage, route, forgetFrame } from "./shell.js";
+import { initShell, show, setHandlers, signOut, refresh, navigate, currentPage, route, forgetFrame, lastPath, rememberPath } from "./shell.js";
 
 let vaultMod = null;   // js/vault/session.js, loaded only for an encrypted household
 async function vaultSession() {
@@ -54,7 +54,9 @@ async function enter(soft) {
   }
   if (next) {
     const gate = await import("./pages/signin.js");
-    gate.mountGate($("gate"), next, status, (s) => (s ? enter(true) : location.reload()));
+    const here = location.pathname + location.search + location.hash;
+    // Signing out leaves the address at the app's front page: come back to where Wally was
+    gate.mountGate($("gate"), next, status, (s) => finishGate(s, here === "/" ? lastPath() || here : here));
     forgetFrame();
     $("app").hidden = true;
     $("gate").hidden = false;
@@ -63,6 +65,19 @@ async function enter(soft) {
   }
   await startApp();
   if (v.on) catchUp();
+}
+
+/* After a gate: the page it was opened over. A reload keeps the address in a browser tab, but not
+   everywhere (a home-screen launch, or after signing out); an explicit return does. */
+async function finishGate(soft, backTo) {
+  const here = location.pathname + location.search + location.hash;
+  if (backTo && backTo !== here) {
+    if (soft) { history.replaceState(null, "", backTo); return enter(true); }
+    location.replace(backTo);
+    return;
+  }
+  if (soft) return enter(true);
+  location.reload();
 }
 
 /* With encryption on, this browser adds the recurring charges that are due, as the server does
@@ -156,6 +171,7 @@ async function startApp() {
 
 async function switchPerson() {
   if (state.status && state.status.signin) return signOut();
+  rememberPath();
   try { localStorage.removeItem("wally.person"); } catch (e) { /* fine */ }
   location.href = "/";
 }
