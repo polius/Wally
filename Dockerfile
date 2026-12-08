@@ -28,10 +28,11 @@ RUN find /install/lib/python*/site-packages -name "tests" -type d -exec rm -rf {
 # ==============================
 # Stage 2: Runtime image
 # ==============================
-FROM python:3.15-alpine
+FROM python:3.15-alpine AS runtime
 
 # Install Nginx runtime. apk upgrade picks up Alpine security fixes that the
-# base image doesn't have yet, and Dependabot can't see.
+# base image doesn't have yet, and Dependabot can't see. The release build
+# skips the cache for this stage, so the upgrade really runs when we ship.
 RUN apk upgrade --no-cache && apk add --no-cache nginx
 
 WORKDIR /wally

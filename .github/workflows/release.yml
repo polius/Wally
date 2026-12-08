@@ -56,6 +56,11 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
+          # Resolve the floating base tag again and rerun the runtime stage,
+          # whose apk upgrade is otherwise reusable from the build cache even
+          # when Alpine has published new security fixes.
+          pull: true
+          no-cache-filters: runtime
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           platforms: linux/amd64,linux/arm64
