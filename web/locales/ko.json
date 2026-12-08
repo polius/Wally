@@ -922,6 +922,7 @@
  "The old recovery key stops working. You see the new one once.": "기존 복구 키는 더 이상 쓸 수 없어요. 새 키는 한 번만 표시돼요.",
  "The others owe {payer} {amount} for this.": "다른 구성원이 {payer} 님에게 {amount} 갚아야 해요.",
  "The passwords don’t match.": "비밀번호가 일치하지 않아요.",
+ "The period Summary and Transactions open on.": "요약과 거래를 열 때 사용하는 기간입니다.",
  "The same again": "똑같이 한 번 더",
  "The same as {what}": "{what}와 같음",
  "The second best month of the last {n}.": "최근 {n}개월 중 두 번째로 좋은 달이에요.",

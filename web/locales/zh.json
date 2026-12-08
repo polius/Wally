@@ -922,6 +922,7 @@
  "The old recovery key stops working. You see the new one once.": "旧恢复密钥将失效。新恢复密钥只显示一次。",
  "The others owe {payer} {amount} for this.": "其他人为此欠{payer} {amount}。",
  "The passwords don’t match.": "两次输入的密码不一致。",
+ "The period Summary and Transactions open on.": "概要和交易打开时使用的期间。",
  "The same again": "再来一笔同样的",
  "The same as {what}": "与{what}相同",
  "The second best month of the last {n}.": "最近{n}个月中第二好的一个月。",

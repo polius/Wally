@@ -922,6 +922,7 @@
  "The old recovery key stops working. You see the new one once.": "古いリカバリーキーは使えなくなります。新しいキーは一度だけ表示されます。",
  "The others owe {payer} {amount} for this.": "ほかのメンバーは{payer}に{amount}を返す必要があります。",
  "The passwords don’t match.": "パスワードが一致しません。",
+ "The period Summary and Transactions open on.": "概要と取引を開いたときの期間です。",
  "The same again": "前回と同じ",
  "The same as {what}": "{what}と同じ",
  "The second best month of the last {n}.": "過去{n}か月で2番目に良い月です。",

@@ -24,7 +24,7 @@ function render() {
   setAction("");
   paint(box, gl([
     gr({ k: t("Theme"), right: seg("ap-theme", [["auto", t("Auto")], ["light", t("Light")], ["dark", t("Dark")]], theme(), t("Theme"), "w-segm") }),
-    gr({ k: t("Default period"), sub: t("Summary") + " · " + t("Transactions"), cls: "w-gperiod",
+    gr({ k: t("Default period"), sub: t("The period Summary and Transactions open on."), cls: "w-gperiod",
       right: seg("ap-period", [["month", t("This month")], ["year", t("This year")], ["all", t("All time")]], period(), t("Default period"), "w-segm") }),
   ]));
 }

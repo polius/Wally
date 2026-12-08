@@ -1036,6 +1036,7 @@
  "The old recovery key stops working. You see the new one once.": "Старый ключ восстановления перестанет работать. Новый будет показан только один раз.",
  "The others owe {payer} {amount} for this.": "За это остальные должны {payer} {amount}.",
  "The passwords don’t match.": "Пароли не совпадают.",
+ "The period Summary and Transactions open on.": "Период, с которым открываются Обзор и Операции.",
  "The same again": "Повторите пароль",
  "The same as {what}": "Столько же, сколько {what}",
  "The second best month of the last {n}.": "Второй лучший месяц за последние {n}.",

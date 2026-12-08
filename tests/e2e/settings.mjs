@@ -532,6 +532,7 @@ ok((await api("GET", "/api-keys")).data.length === 0, "a key is deleted after co
 section("Appearance");
 await pane("appearance");
 ok(!/Week starts on|Time zone|About/.test(await paneText()) && /Default period/.test(await paneText()), "only Theme and Default period");
+ok(/The period Summary and Transactions open on\./.test(await paneText()), "the default period says what it affects");
 ok(await page.getAttribute('#ap-period [data-v="month"]', "aria-pressed") === "true", "the default period is This month");
 await page.click('#ap-theme [data-v="dark"]');
 ok(await page.getAttribute("html", "data-theme") === "dark", "Dark applies at once");

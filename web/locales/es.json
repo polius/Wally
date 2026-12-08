@@ -998,6 +998,7 @@
  "The old recovery key stops working. You see the new one once.": "La clave de recuperación antigua dejará de funcionar. La nueva solo se muestra una vez.",
  "The others owe {payer} {amount} for this.": "Los demás deben {amount} a {payer} por esto.",
  "The passwords don’t match.": "Las contraseñas no coinciden.",
+ "The period Summary and Transactions open on.": "El periodo con el que se abren Resumen y Transacciones.",
  "The same again": "Lo mismo otra vez",
  "The same as {what}": "Igual que {what}",
  "The second best month of the last {n}.": "El segundo mejor mes de los últimos {n}.",
