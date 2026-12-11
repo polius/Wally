@@ -1,7 +1,7 @@
 bcrypt==5.1.0
 cryptography==51.0.1
 fastapi==0.165.2
-uvicorn==0.55.0
+uvicorn==0.56.0
 python-multipart==0.0.34
 tzdata==2026.6
 PyJWT==2.15.1
