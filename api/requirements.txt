@@ -1,9 +1,9 @@
 bcrypt==5.1.0
 cryptography==51.0.1
-fastapi==0.169.1
+fastapi==0.170.2
 uvicorn==0.58.0
 python-multipart==0.0.37
 tzdata==2026.6
 PyJWT==2.15.1
 python-dateutil==4.0.0
-sqlmodel==0.0.53
+sqlmodel==0.0.56
