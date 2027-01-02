@@ -7,10 +7,11 @@
 import {
   t, tn, esc, state, f, fk, pct, pad, ds, dim, addD, wd, ym, ymAdd, TODAY, START, totals, byCat, amt,
   tile, cat, cc, av, pname, ppastel, couple, isIncomeCat, dlab, dlabW, monthYear, F, icon, bigMoney } from "../core.js";
-import { hover, row, hideTip } from "../ui.js";
+import { hover, row, hideTip, draw } from "../ui.js";
 import { navigate, setScope, closeMenus } from "../shell.js";
 import { occurrences, ruleAmt, ruleHist, shortDesc, isIncome, nextOf, perMonth } from "../sched.js";
 import { EVERYTHING, limitsIn, figure } from "../budget.js";
+import { cashflow, drawCashflow } from "./dashboard/cashflow.js";
 
 let root = null;
 let shown = null;        // [year, month] on screen, in Month in review
@@ -319,6 +320,24 @@ function computeSpan(sp, sc) {
 }
 /* Where a span's links go: Transactions and Summary over the same year, or all time */
 const spanTx = (m) => "/transactions?" + (m.kind === "year" ? "mode=year&year=" + m.sp.y : "mode=all");
+/* The recap's cashflow: the same diagram as Summary's card, over this month, year or all time */
+function withCashflow(m) {
+  const r = {
+    start: m.a, end: m.b, month: !m.kind, current: m.kind ? !!m.running : false,
+    title: m.kind ? spanTitle(m) : monthYear(m.q[0], m.q[1]),
+  };
+  r.goTx = (o) => {
+    const base = m.kind ? spanTx(m) : "/transactions?month=" + mkey(m.q);
+    const q = new URLSearchParams();
+    if (o.cat) q.set("cat", o.cat);
+    if (o.person) { q.set("type", o.income ? "income" : "expense"); q.set("person", o.person); }
+    hideTip();
+    navigate(base + (base.includes("?") ? "&" : "?") + q.toString());
+  };
+  const d = cashflow(r);
+  m.cf = d.total > 0 ? { d, r } : null;
+  return m;
+}
 const spanSum = (m) => (m.kind === "year" ? "/?year=" + m.sp.y : "/?range=all");
 export const spanTitle = (m) => (m.kind === "year" ? String(m.sp.y) : t("All time"));
 export const spanSub = (m) => (m.kind === "year" ? (m.running ? t("Year so far") : t("Year in review")) : t("Since {date}", { date: monthYear(+START.slice(0, 4), +START.slice(5, 7)) }));
@@ -365,10 +384,11 @@ function render() {
     return;
   }
   shown = clamp(shown);
-  const m = (current = span ? computeSpan(span, state.scope) : compute(shown, state.scope));
-  STORY = (couple() ? 5 : 4) - (m.kind === "all" ? 1 : 0) + (m.budget ? 1 : 0);
+  const m = (current = withCashflow(span ? computeSpan(span, state.scope) : compute(shown, state.scope)));
+  STORY = (couple() ? 5 : 4) - (m.kind === "all" ? 1 : 0) + (m.budget ? 1 : 0) + (m.cf ? 1 : 0);
   story = Math.min(story, STORY - 1);
   root.innerHTML = '<div class="w-mrpage"><article class="w-mrev" aria-labelledby="mr-title">' + desktop(m) + "</article>" + phoneStory(m) + "</div>";
+  if (m.cf) { drawCashflow("mr-cashflow", m.cf.d, m.cf.r); drawCashflow("mr-cashflow-p", m.cf.d, m.cf.r); }
   wireHeader(m);
   wireDesktop(m);
   wireStory(m);
@@ -612,6 +632,7 @@ function desktop(m) {
     '<section class="w-mrs w-mrtop" aria-label="' + esc(t("Summary")) + '"><div class="w-mrhero"><div><span class="k">' + (s.net >= 0 ? t("Kept") : t("Overspent")) + '</span><div class="big amt' + (s.net < 0 ? " neg" : "") + '">' + bigMoney(Math.abs(s.net)) + "</div><p>" + m.head + "</p></div>" +
     keptBars(m) + "</div>" + tiles(m) + "</section>";
   html += sec("mr-where", t("Where it went"), whereRows(m) + (couple() ? '<p class="w-mrnote" id="mr-shared">' + sharedText(m) + "</p>" : ""), splitKey());
+  if (m.cf) html += sec("mr-cf", t("Cashflow"), '<div class="w-mrcf" id="mr-cashflow"></div>');
   if (m.kind !== "all") html += sec("mr-chg", t("What changed"), changed(m));
   if (m.budget) html += sec("mr-bud", t("Budget"), budgetRows(m), '<span class="w-mrd">' + budgetHeadHtml(m.budget) + "</span>");
   if (couple()) html += sec("mr-ppl", t("Each of you"), '<div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>");
@@ -679,6 +700,7 @@ function phoneStory(m) {
     (keys.length ? '<div class="w-mrcard">' + keys.slice(0, 6).map((k) => '<a class="w-mrpw" href="' + catHref(m, k) + '" data-link><span class="top">' + tile(k, 30) + "<b>" + catName(k) + '</b><span class="amt">' + f(c[k]) + "</span></span>" +
       splitBar(m, k, ((c[k] / top) * 100).toFixed(1)) + vsUsual(m, k) + "</a>").join("") + "</div>" : '<p class="w-hint">' + (m.kind ? t("No spending.") : t("No spending this month.")) + "</p>") +
     (couple() ? '<p class="w-mrnote">' + sharedText(m) + "</p>" : "")]);
+  if (m.cf) pages.push([t("Cashflow"), '<h2 class="w-mrsh">' + t("Cashflow") + '</h2><div class="w-mrcf w-mrcf-ph" id="mr-cashflow-p"></div>']);
   if (m.kind !== "all") pages.push([t("What changed"), '<h2 class="w-mrsh">' + t("What changed") + "</h2>" + changed(m)]);
   if (m.budget) pages.push([t("Budget"), budgetPhone(m)]);
   if (couple()) pages.push([t("Each of you"), '<h2 class="w-mrsh">' + t("Each of you") + '</h2><div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>"]);
@@ -704,6 +726,7 @@ function setStory(i) {
   box.querySelector("#mr-sback").hidden = story === 0;
   box.querySelector("#mr-snext").hidden = story === STORY - 1;
   box.querySelector(".w-mrsn").textContent = t("{n} of {total}", { n: story + 1, total: STORY });
+  if (box.querySelector("#mr-cashflow-p")) draw("mr-cashflow-p");
   window.scrollTo(0, 0);
 }
 function wireStory() {

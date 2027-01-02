@@ -194,6 +194,19 @@
 .pr-know > div{background:#fff;border:.6pt solid #DDD}
 .pr-know p{color:var(--ink2)}
 
+/* Cashflow: the diagram, in the report's own inks and colours */
+.pr-cf{
+  --c0:#14804A;--c9:#ADB5BD;
+  --k1:#EB3745;--k2:#FA872A;--k3:#F0C800;--k4:#8DB600;--k5:#009238;--k6:#00B09F;--k7:#1CBDEB;--k8:#0074C2;--k9:#3443D6;--k10:#9058E7;--k11:#D957C4;--k12:#FF85A8;
+  --av0:#3D47B5;--av1:#B0461A;--av2:#17663F;--av3:#8A2F86;--av4:#8A5A00;--av5:#126176;--av6:#C42B2B;--av7:#A3245A;--av8:#4A6A00;--av9:#0D6B58;--av10:#1A5FA8;--av11:#5A33B8;
+  --cf-bg:#fff;--s-kept:#7FBF9E;--w-bad:#C93338;--w-good:#14804A;--w-ink:#14161B;--w-ink2:#4F5461;--w-ink3:#7A7F8A;
+  display:block;width:100%;height:auto;overflow:visible
+}
+.pr-cf text{text-anchor:start}
+.pr-cf .lb{fill:#14161B;font-family:inherit;font-size:8pt;font-weight:500}
+.pr-cf .lbam{fill:#4F5461;font-family:inherit;font-size:7.3pt;font-weight:400}
+.pr-cf text[text-anchor="end"]{text-anchor:end}
+
 @media print{
   @page{size:A4;margin:0}
   html,body.pr-on{background:#fff!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important;overflow:visible!important}

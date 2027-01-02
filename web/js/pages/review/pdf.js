@@ -6,6 +6,7 @@
 import {
   t, tn, esc, state, pct, TODAY, totals, cat, pname, ppastel, couple, initial, monthYear, F, dlab, ds, dim, amt, f, bigMoney } from "../../core.js";
 import { highlights, dayRows, billRows, monthRows, spanBillRows, sharedText, splitParts, spanTitle, spanSub, budgetHeadParts, budgetName } from "../review.js";
+import { diagram } from "../dashboard/cashflow.js";
 
 /* Paper is white whatever the app's theme, and it prints in black and grey: green and red only for
    money, category colours only on the small dots that name them */
@@ -94,6 +95,23 @@ function catsBlock(m) {
   const sub = m.kind ? (m.kind === "year" && m.hasPrev ? t("against {year}", { year: m.PY }) : "") : u.n ? t("against the {n} months before", { n: u.n }) : "";
   return section(esc(t("Where it went")), esc(sub),
     '<div class="pr-cat' + (m.kind ? " long" : "") + '">' + rows + "</div>" + (couple() ? '<p class="pr-note">' + sharedText(m) + "</p>" : ""), "", splitKey());
+}
+/* Cashflow: the two-sided diagram, drawn with the report's own inks and colours */
+function cashflowBlock(m) {
+  if (!m.cf) return "";
+  return section(esc(t("Cashflow")), "", '<div class="pr-cfbox"></div>');
+}
+function drawCashflowPrint(box, m) {
+  const d = m.cf.d, r = m.cf.r;
+  const rows = Math.max(Math.min(d.sources.length, 5), Math.min(d.uses.length, 8));
+  const w = 683, h = Math.max(210, 34 + rows * 34);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "chart pr-chart pr-cf");
+  svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", t("Cashflow"));
+  box.appendChild(svg);
+  diagram(svg, w, h, d, false, r);
 }
 /* The month's limits: spent against each, grey, or red when over; what was left or over */
 function budgetBlock(m) {
@@ -187,7 +205,7 @@ function build(m) {
   root.lang = document.documentElement.lang;
   document.body.appendChild(root);
   // Page 1 answers "how did we do"; page 2 starts with the month's limits when it had any, else with the people
-  const blocks = [[titleBlock(m)], [heroBlock(m)], [kpiBlock(m)], [catsBlock(m)], [changedBlock(m)], [budgetBlock(m), true], [peopleBlock(m), !m.budget], [daysBillsBlock(m), !couple()], [knowBlock(m)]].filter((x) => x[0]);
+  const blocks = [[titleBlock(m)], [heroBlock(m)], [kpiBlock(m)], [catsBlock(m)], [cashflowBlock(m)], [changedBlock(m)], [budgetBlock(m), true], [peopleBlock(m), !m.budget], [daysBillsBlock(m), !couple()], [knowBlock(m)]].filter((x) => x[0]);
   let page = sheet(m, true), body = page.querySelector(".pr-body");
   root.appendChild(page);
   const next = () => { page = sheet(m, false); root.appendChild(page); body = page.querySelector(".pr-body"); };
@@ -197,6 +215,8 @@ function build(m) {
     box.className = "pr-blk";
     box.innerHTML = html;
     body.appendChild(box);
+    const cfbox = box.querySelector(".pr-cfbox");
+    if (cfbox) drawCashflowPrint(cfbox, m);
     // Doesn't fit: the section starts the next page
     if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) {
       box.remove();

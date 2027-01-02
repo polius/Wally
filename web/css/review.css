@@ -74,6 +74,11 @@
 .w-mrwrow > .amt{text-align:end;font-weight:400;font-variant-numeric:tabular-nums}
 .w-mrwrow > .w-mrd{text-align:end;font-size:14px}
 .w-mrsplit{display:flex;height:10px;gap:2px;border-radius:5px;overflow:hidden;min-width:6px;max-width:100%}
+/* Cashflow: the same diagram as Summary's card, on the sheet's own panel */
+.w-mrcf{--cf-bg:var(--w-panel);--s-kept:#7FBF9E;min-width:0}
+.w-mrcf .chart .lb{font-weight:500;font-size:var(--fs-sub)}
+.w-mrcf .chart .lbam{font-size:var(--fs-sub)}
+.w-mrcf-ph{background:var(--w-panel);border-radius:var(--r-card);padding:10px 12px}
 /* The month's limits: Budget's bar, spent against the limit, red when over, in Budget's own pastels (--bg-spent, --bg-overc in budget.css) */
 .w-mrbrow{grid-template-columns:200px minmax(0,1fr) 190px 110px}
 .w-mrbrow > .amt{color:var(--w-ink2);white-space:nowrap}
