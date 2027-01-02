@@ -42,7 +42,7 @@ const api = async (method, path, body) => {
 const core = (p, fn, arg) => p.evaluate(new Function("arg", "return import('/js/core.js').then((c) => (" + fn.toString() + ")(c, arg))"), arg);
 const title = (p) => p.$eval("#tx-title", (e) => e.textContent.trim());
 const countN = async (p) => +(await p.$eval("#tx-count", (e) => e.firstChild.textContent)).replace(/[^\d]/g, "");
-/* The period is the title, with ‹ › beside it; its menu holds five shortcuts */
+/* The period is the title, with ‹ › beside it; its menu holds six shortcuts */
 const checked = (p) => p.$$eval('#tx-pmenu [aria-checked="true"]', (es) => es.map((e) => e.dataset.pm));
 async function pick(p, v) { await p.click(".tx-head .s-title"); await p.click('#tx-pmenu [data-pm="' + v + '"]'); await wait(p); }
 async function more(p, act) { await p.click(".tx-more"); await p.click('#tx-more [data-act="' + act + '"]'); await wait(p); }
@@ -114,7 +114,7 @@ async function demo() {
   await go(p, "/transactions");
   await p.click(".tx-head .s-title");
   const menu = await p.$$eval("#tx-pmenu [data-pm]", (b) => b.map((x) => x.textContent));
-  ok(menu.join("|") === "This month|Last month|This year|All time|Custom range…", "five shortcuts", menu);
+  ok(menu.join("|") === "This month|Last month|This year|Last year|All time|Custom range…", "six shortcuts", menu);
   await p.keyboard.press("Escape");
   for (const [k, label, key] of [["year", String(ty), "2"], ["all", "All time", "3"], ["this", months[tm - 1], "1"]]) {
     await pick(p, k);
@@ -132,6 +132,8 @@ async function demo() {
   await pick(p, "year");
   await p.click('#tx-step [data-act="prev"]'); await wait(p);
   ok((await title(p)) === String(ty - 1) && url(p).searchParams.get("year") === String(ty - 1), "‹ in year view goes a year back", [await title(p), p.url()]);
+  await pick(p, "lastyear");
+  ok((await title(p)) === String(ty - 1) && (await checked(p)).join() === "lastyear" && url(p).searchParams.get("mode") === "year" && url(p).searchParams.get("year") === String(ty - 1), "Last year opens last year", [await title(p), p.url()]);
   await pick(p, "last");
   ok(url(p).searchParams.get("month") === ymOf(py, pm) && (await title(p)) === T(pm, py), "Last month opens it", p.url());
 

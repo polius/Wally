@@ -115,7 +115,7 @@ try {
   await page.click(".s-title");
   ok(await page.locator("#s-pmenu").isVisible(), "the title opens the period menu");
   const items = await page.locator("#s-pmenu [data-pm]").allInnerTexts();
-  ok(items.join("|") === "This month|Last month|This year|All time|Custom range…", "five shortcuts: " + items.join("|"));
+  ok(items.join("|") === "This month|Last month|This year|Last year|All time|Custom range…", "six shortcuts: " + items.join("|"));
   ok((await page.getAttribute('#s-pmenu [data-pm="this"]', "aria-checked")) === "true", "this month is ticked");
   await page.keyboard.press("Escape");
   ok(await page.locator("#s-pmenu").isHidden(), "Esc closes the menu");
@@ -141,6 +141,9 @@ try {
   await page.click('.s-steps [data-step="-1"]');
   ok((await text(page, "#s-title")) === String(CY - 1), "‹ in a year steps a year back");
   ok(new URL(page.url()).searchParams.get("year") === String(CY - 1), "the address names the year: ?year=" + (CY - 1), page.url());
+  await pickPeriod(page, "lastyear");
+  ok((await text(page, "#s-title")) === String(CY - 1) && (await page.getAttribute('#s-pmenu [data-pm="lastyear"]', "aria-checked")) === "true", "Last year shows the year before this one");
+  ok(new URL(page.url()).searchParams.get("year") === String(CY - 1), "Last year is in the address: ?year=" + (CY - 1), page.url());
   await page.locator("body").press("4");
   ok((await text(page, "#s-title")) === "All time" && await page.locator(".s-steps").isHidden(), "key 4: All time, without arrows");
   await page.locator("body").press("1");
