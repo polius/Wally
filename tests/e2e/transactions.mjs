@@ -211,7 +211,7 @@ async function demo() {
   await p.click("#tx-list"); await wait(p);
 
   section("Filter: type, categories, Shared only");
-  await go(p, "/transactions?mode=year");
+  await go(p, "/transactions?mode=year&year=" + (ty - 1));
   await p.click("#tx-fbtn"); await wait(p, 300);
   ok(await p.$eval("#tx-fpop", (e) => !e.hidden) && (await p.$eval("#dlg", (e) => e.hidden)), "Filter opens a popover under it, not a dialog");
   await p.click('#tx-ftype [data-v="income"]'); await wait(p);
@@ -310,7 +310,6 @@ async function demo() {
   ok(await p.$eval("#tx-insp .w-pacts", (e) => [...e.children].map((b) => b.textContent + (b.classList.contains("red") ? "*" : "")).join() === "Duplicate,Delete transaction*"), "Duplicate, then Delete in red, as rows");
   ok(await p.$eval("#tx-insp", (e) => [...e.querySelectorAll(".tx-kvr")].some((r) => r.textContent.startsWith("Who")) && !e.textContent.includes("Whose")), "“Who”, never “Whose”");
   ok(await p.$eval("#tx-insp", (e) => /^Added (by \S+ )?on /.test((e.querySelector(".tx-iadd") || {}).textContent || "") && ![...e.querySelectorAll(".tx-kvr")].some((r) => r.textContent.startsWith("Added"))), "who added it, under the name, not as a row");
-  ok(await p.$eval("#tx-insp", (e) => [...e.querySelectorAll(".tx-kvr")].some((r) => /^This year\d+ times/.test(r.textContent))), "the payee's year in one line");
   // A split receipt part, and an imported one: made through restore so they carry a group and a source
   const sp = await core(p, (c) => c.TODAY);
   const gid = "e2e-split";
@@ -321,6 +320,7 @@ async function demo() {
   ]);
   ok(Array.isArray(made) && made.length === 3, "made test transactions");
   await go(p, "/transactions?id=11111111-2222-4333-8444-555555555551");
+  ok(await p.$eval("#tx-insp", (e) => [...e.querySelectorAll(".tx-kvr")].some((r) => /^This year\d+ times/.test(r.textContent))), "the payee's year in one line");
   ok(await p.$eval("#tx-insp .tx-sibs", (e) => e.textContent.includes("Split receipt, 2 parts")), "split receipt siblings");
   await p.click('#tx-insp [data-sib="11111111-2222-4333-8444-555555555552"]'); await wait(p);
   ok((await selId(p)) === "11111111-2222-4333-8444-555555555552", "a sibling opens");
@@ -483,7 +483,7 @@ async function demo() {
 
   section("900 px, dark");
   p = await newPage({ w: 900, h: 800, theme: "dark" });
-  await go(p, "/transactions?mode=year");
+  await go(p, "/transactions?mode=custom&from=" + (ty - 1) + "-01-01&to=" + (ty - 1) + "-06-30");
   ok((await p.$$("#tx-list .w-row")).length > 50, "list at 900 px");
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll");
 
