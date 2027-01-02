@@ -14,8 +14,8 @@ const daysBetween = (a, b) => Math.round((DAY(b) - DAY(a)) / 864e5) + 1;
 export function openRangeSheet(apply) {
   const [ty, tm] = ym(TODAY), last = lastDay(), max = last > ds(ty, tm, dim(ty, tm)) ? last : ds(ty, tm, dim(ty, tm)); // through the end of this month
   let [a, b] = S.custom || [ds(...ymAdd(ty, tm, -2), 1), TODAY];
-  let end = "b", view = ym(b), pick = false;
-  // The title opens the months of its year, as Calendar's month and year picker does
+  let end = "b", view = ym(b), mode = "day";
+  // The title opens the months of its year, and the year opens the years there are
   const months = () => {
     const [y, m] = view, sy = +START.slice(0, 4), my = ym(max)[0];
     let h = "";
@@ -27,8 +27,16 @@ export function openRangeSheet(apply) {
       '<button type="button" data-ry="1" aria-label="' + esc(t("Next year")) + '"' + (y < my ? "" : " disabled") + ">" + icon("right") + "</button></span></div>" +
       '<div class="tx-rmon" role="group" aria-label="' + esc(String(y)) + '">' + h + "</div>";
   };
+  const years = () => {
+    const [y] = view, sy = +START.slice(0, 4), my = ym(max)[0];
+    let h = "";
+    for (let k = my; k >= sy; k--) h += '<button type="button" data-ryr="' + k + '"' + (k === y ? ' class="on" aria-current="true"' : "") + ' aria-label="' + esc(String(k)) + '">' + esc(String(k)) + "</button>";
+    return '<div class="tx-rch"><button type="button" class="tx-rct on" data-rpick aria-expanded="true">' + esc(String(y)) + icon("right") + "</button></div>" +
+      '<div class="tx-rmon" role="group" aria-label="' + esc(t("Year")) + '">' + h + "</div>";
+  };
   const grid = () => {
-    if (pick) return months();
+    if (mode === "year") return years();
+    if (mode === "month") return months();
     const [y, m] = view, first = ds(y, m, 1);
     let h = dows(true).map((d) => '<span class="dw" aria-hidden="true">' + esc(d) + "</span>").join("");
     for (let i = 0; i < wkOff(first); i++) h += "<span></span>";
@@ -57,12 +65,13 @@ export function openRangeSheet(apply) {
       const box = root.querySelector("#tx-rbody");
       box.addEventListener("click", (ev) => {
         const e = ev.target.closest("[data-end]"), d = ev.target.closest("[data-rd]"), mv = ev.target.closest("[data-rm]");
-        const pk = ev.target.closest("[data-rpick]"), yr = ev.target.closest("[data-ry]"), mo = ev.target.closest("[data-rmo]");
+        const pk = ev.target.closest("[data-rpick]"), yr = ev.target.closest("[data-ry]"), mo = ev.target.closest("[data-rmo]"), yp = ev.target.closest("[data-ryr]");
         let focus = null;
-        if (pk) { pick = !pick; focus = "[data-rpick]"; }
+        if (pk) { mode = mode === "day" ? "month" : mode === "month" ? "year" : "month"; focus = "[data-rpick]"; }
         else if (yr && !yr.disabled) { view = [view[0] + +yr.dataset.ry, view[1]]; focus = '[data-ry="' + yr.dataset.ry + '"]'; }
-        else if (mo && !mo.disabled) { view = [view[0], +mo.dataset.rmo]; pick = false; focus = "[data-rpick]"; }
-        else if (e) { pick = false; end = e.dataset.end; view = ym(end === "a" ? a : b); focus = '[data-end="' + end + '"]'; }
+        else if (yp && !yp.disabled) { view = [+yp.dataset.ryr, view[1]]; mode = "month"; focus = "[data-rpick]"; }
+        else if (mo && !mo.disabled) { view = [view[0], +mo.dataset.rmo]; mode = "day"; focus = "[data-rpick]"; }
+        else if (e) { mode = "day"; end = e.dataset.end; view = ym(end === "a" ? a : b); focus = '[data-end="' + end + '"]'; }
         else if (mv && !mv.disabled) { view = ymAdd(view[0], view[1], +mv.dataset.rm); focus = '[data-rm="' + mv.dataset.rm + '"]'; }
         else if (d && !d.disabled) {
           const s = d.dataset.rd;

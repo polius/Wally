@@ -155,6 +155,10 @@ try {
   // The calendar's title opens the months of its year (Calendar's month picker)
   await page.click(".d-rng [data-rpick]");
   ok(await page.locator(".d-rng .d-calm button").count() === 12 && (await text(page, ".d-rng .d-calm .on")).length > 0, "the title opens the twelve months, this one marked");
+  await page.click(".d-rng [data-rpick]");
+  ok(await page.locator(".d-rng .d-calm [data-ryr]").count() >= 1 && (await text(page, ".d-rng .d-calm .on")) === String(CY), "the year opens the years, this one marked");
+  await page.click('.d-rng .d-calm [data-ryr="' + CY + '"]');
+  ok(await page.locator(".d-rng .d-calm [data-rmo]").count() === 12, "picking a year shows its months");
   if (py !== CY) await page.click('.d-rng [data-ry="-1"]');
   await page.click('.d-rng [data-rmo="' + pm + '"]');
   ok(await page.locator('.d-rng [data-d="' + a + '"]').count() === 1 && (await page.getAttribute(".d-rng [data-rpick]", "aria-expanded")) === "false", "picking a month shows its days");

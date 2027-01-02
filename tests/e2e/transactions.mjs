@@ -519,6 +519,10 @@ async function demo() {
   // The calendar's title opens the months of its year; January is one tap away
   await p.click("#dlg [data-rpick]"); await wait(p, 80);
   ok(await p.$$eval("#dlg .tx-rmon button", (b) => b.length) === 12, "the calendar's title opens the twelve months");
+  await p.click("#dlg [data-rpick]"); await wait(p, 80);
+  ok(await p.$$eval("#dlg .tx-rmon [data-ryr]", (b) => b.length) >= 1, "the year opens the years");
+  await p.click('#dlg [data-ryr="' + ty + '"]'); await wait(p, 80);
+  ok(await p.$$eval("#dlg .tx-rmon [data-rmo]", (b) => b.length) === 12, "picking a year shows its months");
   await p.click('#dlg [data-rmo="1"]'); await wait(p, 80);
   ok(await p.$('#dlg [data-rd="' + ty + '-01-05"]') !== null, "picking January shows its days");
   await p.click('#dlg [data-rd="' + ty + '-01-05"]'); await wait(p, 80);
