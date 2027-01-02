@@ -84,7 +84,7 @@ try {
     ok(cent(euros(await page.textContent(".w-mrhero .big")), Math.abs(M.income - M.expense) / 100), "review: Kept = income − expense");
     // The story order, and the two blocks that went
     const order = await page.$$eval(".w-mrev h2", (l) => l.map((h) => h.textContent));
-    ok(order.join("|") === "Where it went|What changed|Budget|Each of you|Day by day|Bills|Worth knowing", "review: one reading order, the month's limits after what changed (" + order.join(", ") + ")");
+    ok(order.join("|") === "Where it went|Cashflow|What changed|Budget|Each of you|Day by day|Bills|Worth knowing", "review: one reading order, cashflow after where it went, the month's limits after what changed (" + order.join(", ") + ")");
     ok(!(await page.textContent(".w-mrev")).includes("Who spent on what") && await page.locator(".w-mrev .w-mrcal").count() === 0, "review: no second breakdown, no calendar grid");
     ok(!(await page.textContent(".w-mrev")).includes("dashed line") && !(await page.textContent(".w-mrev")).includes("Click a month"), "review: no notes on how to read the charts");
     // Categories
@@ -92,6 +92,16 @@ try {
     const catOk = rows.every(([c, v]) => M.categories[c] && cent(euros(v), M.categories[c].total / 100));
     ok(rows.length > 3 && catOk, "review: every category total matches the API (" + rows.length + " categories)");
     ok(await page.locator(".w-mrev .w-mrkey").count() === 1 && await page.locator(".w-mrev a.w-mrwrow[data-cat] .w-mrsplit i").count() > rows.length, "review: who spent it, inside each bar");
+    // Cashflow: the same diagram as Summary's card, over this month
+    ok(await page.locator("#mr-cashflow svg .fl").count() >= 2, "review: cashflow shows its flows");
+    const flow = page.locator("#mr-cashflow svg g.cf:not(.kept):not(.over) .fl").first();
+    await flow.hover();
+    ok(await page.locator("#tip.on").count() === 1 && (await page.textContent("#tip")).includes("Click to see its transactions"), "tooltip: a cashflow flow names itself and says it opens its transactions");
+    await flow.click();
+    await page.waitForURL("**/transactions?**");
+    ok(page.url().includes("month=" + LAST) && page.url().includes("cat="), "link: a cashflow flow opens its category's transactions for the month");
+    await page.goBack();
+    await page.waitForSelector(".w-mrev .w-mrtop .w-mrtile");
     // People: always everyone, each by share
     const cards = page.locator(".w-mrev .w-mrpc");
     ok(await cards.count() === 2, "review: Each of you shows both people");
@@ -99,7 +109,7 @@ try {
       const spent = euros(await cards.nth(i).locator(".w-mrkv").nth(1).locator("b").textContent());
       ok(near(spent, M.people[id].expense / 100), "review: person " + id + " spent matches the API by share (" + spent + " vs " + (M.people[id].expense / 100).toFixed(2) + ")");
     }
-    const shared = await page.textContent("#mr-shared");
+    const shared = await page.textContent('[aria-labelledby="mr-ppl"] .w-mrnote');
     ok(/shared cost/.test(shared) && !/owed|closed even/.test(shared), "review: shared costs and who paid them, no who-owed-whom (" + shared.slice(0, 90) + "…)");
     await shot(page, "review-1440", true);
 
@@ -129,7 +139,8 @@ try {
     ok((await page.textContent("#mr-title")).includes(String(lastClosed[0])), "review: a month not over yet shows the last closed one");
     // Tooltips and links
     await page.hover(".w-mrev a.w-mrwrow >> nth=0");
-    ok(await page.locator("#tip.on").count() === 1 && (await page.textContent("#tip")).includes("Usual"), "tooltip: a category says spent, last month and usual");
+    const tipText = await page.textContent("#tip");
+    ok(await page.locator("#tip.on").count() === 1 && tipText.includes("Usual") && tipText.includes("of spending") && (tipText.match(/%/g) || []).length >= 2, "tooltip: a category shows its spending share, the split percentages, last month and usual");
     const cat0 = await page.getAttribute(".w-mrev a.w-mrwrow >> nth=0", "data-cat");
     await page.click(".w-mrev a.w-mrwrow >> nth=0");
     await page.waitForURL("**/transactions?**");
@@ -181,8 +192,10 @@ try {
     const usualExp = six.reduce((s, m) => s + m.expense, 0) / six.length / 100;
     const usualText = await page.locator("#w-print .pr-kpi > div").nth(1).locator("small").textContent();
     ok(cent(euros(usualText), usualExp), "report: usual = average of the 6 months before, to the cent (" + usualText + " vs " + usualExp.toFixed(2) + ")");
-    ok(sheets === 2 && (await page.locator("#w-print .pr-sheet").nth(1).locator("h2").first().innerText()).startsWith("Budget"), "page 2 starts with the month's limits");
-    const billsKv = await page.locator("#w-print .pr-sheet").nth(1).locator(".pr-kv").nth(1).innerText();
+    const pf = await page.locator("#w-print .pr-sheet").nth(1).locator("h2").first().innerText();
+    ok(sheets === 3 && pf.startsWith("Cashflow") && await page.locator("#w-print .pr-sheet").nth(2).locator("h2").first().innerText().then((x) => x.startsWith("Budget")), "page 2 starts with cashflow, page 3 with the month's limits");
+    ok(await page.locator("#w-print .pr-cf .fl").count() >= 2, "report: the cashflow diagram is drawn");
+    const billsKv = await page.locator("#w-print .pr-sheet").nth(2).locator(".pr-kv").nth(1).innerText();
     ok((/[\d,.]+\s*€\s+in\s+\d+\s+bills?/.test(billsKv) && /First\s+\S/.test(billsKv)) || /No bills/.test(billsKv), "report: next month's bills, then the first one on its own line (" + billsKv.replace(/\s+/g, " ") + ")");
     ok(await page.locator("#w-print .pr-grid").count() === 0 && await page.locator("#w-print .pr-split i").count() > 0, "the report has no day grid, and who spent it is in the bars");
     const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1");
@@ -197,7 +210,7 @@ try {
     await page.context().close();
   }
 
-  /* ---------- the phone: five pages ---------- */
+  /* ---------- the phone: seven pages ---------- */
   {
     const page = await open(base, "/review", { width: 390, height: 844, touch: true });
     await page.waitForSelector(".w-mrstory");
@@ -209,7 +222,7 @@ try {
     await shot(page, "review-phone-2");
     const box = await page.locator("#mr-pages").boundingBox();
     await page.mouse.click(box.x + box.width * 0.8, box.y + 40);
-    ok(await page.locator('[data-sp="2"]').isVisible(), "phone: tapping the page goes on → page 3");
+    ok(await page.locator('[data-sp="2"]').isVisible() && /^Cashflow/.test((await page.textContent('[data-sp="2"] .w-mrsh')).trim()) && await page.locator('#mr-cashflow-p svg .fl').count() >= 2, "phone: page 3, cashflow");
     await shot(page, "review-phone-3");
     await page.mouse.click(box.x + box.width * 0.1, box.y + 40);
     ok(await page.locator('[data-sp="1"]').isVisible(), "phone: tapping the start side goes back");
@@ -222,14 +235,16 @@ try {
     });
     ok(await page.locator('[data-sp="2"]').isVisible(), "phone: swiping goes on");
     await page.click("#mr-snext");
-    ok(await page.locator('[data-sp="3"]').isVisible() && /^Budget/.test((await page.textContent('[data-sp="3"] .w-mrsh')).trim()) && await page.locator('[data-sp="3"] .w-mrbud').count() > 0, "phone: page 4, the month's limits");
+    ok(await page.locator('[data-sp="3"]').isVisible() && /^What changed/.test((await page.textContent('[data-sp="3"] .w-mrsh')).trim()), "phone: page 4, what changed");
     await page.click("#mr-snext");
-    ok(await page.locator('[data-sp="4"]').isVisible() && (await page.textContent('[data-sp="4"]')).includes("Each of you"), "phone: page 5, each of you");
+    ok(await page.locator('[data-sp="4"]').isVisible() && /^Budget/.test((await page.textContent('[data-sp="4"] .w-mrsh')).trim()) && await page.locator('[data-sp="4"] .w-mrbud').count() > 0, "phone: page 5, the month's limits");
     await page.click("#mr-snext");
-    ok(await page.locator('[data-sp="5"]').isVisible() && await page.locator("#mr-snext").isHidden(), "phone: page 6 is the last");
-    const p5 = await page.textContent('[data-sp="5"]');
+    ok(await page.locator('[data-sp="5"]').isVisible() && (await page.textContent('[data-sp="5"]')).includes("Each of you"), "phone: page 6, each of you");
+    await page.click("#mr-snext");
+    ok(await page.locator('[data-sp="6"]').isVisible() && await page.locator("#mr-snext").isHidden(), "phone: page 7 is the last");
+    const p5 = await page.textContent('[data-sp="6"]');
     ok(p5.includes("Day by day") && p5.includes("Bills") && p5.includes("Worth knowing"), "phone: the last page has day by day, bills and worth knowing");
-    await shot(page, "review-phone-5");
+    await shot(page, "review-phone-7");
     await page.click(".w-mrstory [data-mr-prev]");
     ok((await page.textContent(".w-mrstop .w-mrsm")).length > 0 && page.url().endsWith("?m=" + PREV) && await page.locator('[data-sp="0"]').isVisible(), "phone: the arrows step months, from page 1");
     ok(await page.locator(".w-mrstop [data-menu=mrmore]").isVisible() && await page.locator(".w-mrstory .w-mrsc").isVisible(), "phone: ••• beside close, Household | each person under");
@@ -277,7 +292,7 @@ try {
     ok(cent(euros(await kpi(page, 0)), yr.inc / 100) && cent(euros(await kpi(page, 1)), yr.exp / 100) && cent(euros(await kpi(page, 2)), yr.rec / 100), "year: Came in, Went out and Bills = /summary/monthly over the year (" + (await kpi(page, 1)) + ")");
     ok(cent(euros(await page.textContent(".w-mrhero .big")), Math.abs(yr.inc - yr.exp) / 100), "year: Kept = income − expense over the year");
     const order = await page.$$eval(".w-mrev h2", (l) => l.map((h) => h.textContent));
-    ok(order.join("|") === "Where it went|What changed|Each of you|Month by month|Bills|Worth knowing", "year: the same reading order, Month by month for Day by day (" + order.join(", ") + ")");
+    ok(order.join("|") === "Where it went|Cashflow|What changed|Each of you|Month by month|Bills|Worth knowing", "year: the same reading order, Month by month for Day by day (" + order.join(", ") + ")");
     ok(await page.locator(".w-mrev .w-mrbars .b button").count() === now.getMonth() + 1 && await page.locator(".w-mrev .w-mrbars .b button.on").count() <= 1, "year: a bar a month, at most one in colour (the best)");
     // Export as PDF: the same report over the year, Month by month for Day by day
     await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
@@ -334,7 +349,7 @@ try {
     // The phone: four pages for all time
     page = await open(base, "/review?all", { width: 390, height: 844, theme: "dark" });
     await page.waitForSelector(".w-mrstory");
-    ok(await page.locator(".w-mrstory .w-story i").count() === 4, "all, phone: four pages");
+    ok(await page.locator(".w-mrstory .w-story i").count() === 5, "all, phone: five pages");
     await page.context().close();
   }
 

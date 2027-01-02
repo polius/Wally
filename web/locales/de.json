@@ -516,6 +516,7 @@
  "Last payments": "Letzte Zahlungen",
  "Last seen {when} · signed in {date}": "Zuletzt aktiv {when} · angemeldet {date}",
  "Last used": "Zuletzt genutzt",
+ "Last year": "Letztes Jahr",
  "Later in {month}": "Später im {month}",
  "Later months": "Spätere Monate",
  "Left to assign": "Noch zuzuweisen",
@@ -1550,5 +1551,22 @@
   "other": "{n} von {total} Kategorien im Limit"
  },
  "Where you’d be today if you spent the same amount each day.": "So viel wäre es heute, wenn du jeden Tag gleich viel ausgeben würdest.",
- "Budget is for the whole household.": "Das Budget gilt für den ganzen Haushalt."
+ "Budget is for the whole household.": "Das Budget gilt für den ganzen Haushalt.",
+ "Non-recurring": "Nicht wiederkehrend",
+ "No recurring payments": "Keine wiederkehrenden Zahlungen",
+ "Same recurring, same prices": "Gleiche wiederkehrende Zahlungen, gleiche Preise",
+ "household, without recurring": "Haushalt, ohne wiederkehrende",
+ "{name}, without recurring": "{name}, ohne wiederkehrende",
+ "{n} recurring payment": {
+  "one": "{n} wiederkehrende Zahlung",
+  "other": "{n} wiederkehrende Zahlungen"
+ },
+ "{amount} in {n} recurring payment": {
+  "one": "{amount} in {n} wiederkehrender Zahlung",
+  "other": "{amount} in {n} wiederkehrenden Zahlungen"
+ },
+ "{n} recurring payment, {amount}": {
+  "one": "{n} wiederkehrende Zahlung, {amount}",
+  "other": "{n} wiederkehrende Zahlungen, {amount}"
+ }
 }

@@ -490,6 +490,7 @@
  "Last payments": "最近の支払い",
  "Last seen {when} · signed in {date}": "最終利用 {when} · ログイン {date}",
  "Last used": "最終使用",
+ "Last year": "昨年",
  "Later in {month}": "{month}の後半",
  "Later months": "以降の月",
  "Left to assign": "未割り当て",
@@ -1463,5 +1464,19 @@
   "other": "{total}カテゴリー中{n}件が上限内"
  },
  "Where you’d be today if you spent the same amount each day.": "毎日同じ額を使った場合の、今日までの額。",
- "Budget is for the whole household.": "予算は世帯全体のものです。"
+ "Budget is for the whole household.": "予算は世帯全体のものです。",
+ "Non-recurring": "非定期",
+ "No recurring payments": "定期的な支払いなし",
+ "Same recurring, same prices": "定期的な支払いも金額も同じ",
+ "household, without recurring": "世帯、定期を除く",
+ "{name}, without recurring": "{name}、定期を除く",
+ "{n} recurring payment": {
+  "other": "定期{n}件"
+ },
+ "{amount} in {n} recurring payment": {
+  "other": "定期{n}件で{amount}"
+ },
+ "{n} recurring payment, {amount}": {
+  "other": "定期{n}件、{amount}"
+ }
 }

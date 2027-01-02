@@ -490,6 +490,7 @@
  "Last payments": "최근 정산 기록",
  "Last seen {when} · signed in {date}": "최근 접속 {when} · {date} 로그인",
  "Last used": "마지막 사용",
+ "Last year": "작년",
  "Later in {month}": "{month} 하순",
  "Later months": "이후 달",
  "Left to assign": "남은 배분 금액",
@@ -1463,5 +1464,19 @@
   "other": "{total}개 카테고리 중 {n}개 한도 이내"
  },
  "Where you’d be today if you spent the same amount each day.": "매일 같은 금액을 쓴다면 오늘까지 쓰게 될 금액.",
- "Budget is for the whole household.": "예산은 가구 전체에 적용돼요."
+ "Budget is for the whole household.": "예산은 가구 전체에 적용돼요.",
+ "Non-recurring": "비정기",
+ "No recurring payments": "정기 결제 없음",
+ "Same recurring, same prices": "정기 결제도 금액도 그대로",
+ "household, without recurring": "가구, 정기 제외",
+ "{name}, without recurring": "{name}, 정기 제외",
+ "{n} recurring payment": {
+  "other": "정기 결제 {n}건"
+ },
+ "{amount} in {n} recurring payment": {
+  "other": "정기 결제 {n}건, {amount}"
+ },
+ "{n} recurring payment, {amount}": {
+  "other": "정기 결제 {n}건, {amount}"
+ }
 }

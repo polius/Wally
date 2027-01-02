@@ -490,6 +490,7 @@
  "Last payments": "最近付款",
  "Last seen {when} · signed in {date}": "最近活动{when} · 登录于{date}",
  "Last used": "上次使用",
+ "Last year": "去年",
  "Later in {month}": "{month}稍后",
  "Later months": "之后的月份",
  "Left to assign": "待分配",
@@ -1463,5 +1464,19 @@
   "other": "{total} 个类别中有 {n} 个未超上限"
  },
  "Where you’d be today if you spent the same amount each day.": "如果每天花同样多的钱，到今天应花的金额。",
- "Budget is for the whole household.": "预算适用于全家。"
+ "Budget is for the whole household.": "预算适用于全家。",
+ "Non-recurring": "非定期",
+ "No recurring payments": "没有定期支付",
+ "Same recurring, same prices": "定期项目和价格都没变",
+ "household, without recurring": "全家，不含定期",
+ "{name}, without recurring": "{name}，不含定期",
+ "{n} recurring payment": {
+  "other": "{n} 笔定期支付"
+ },
+ "{amount} in {n} recurring payment": {
+  "other": "{n} 笔定期支付共 {amount}"
+ },
+ "{n} recurring payment, {amount}": {
+  "other": "{n} 笔定期支付，{amount}"
+ }
 }

@@ -568,6 +568,7 @@
  "Last payments": "Последние поступления",
  "Last seen {when} · signed in {date}": "Был(а) в сети {when} · вход {date}",
  "Last used": "Последнее использование",
+ "Last year": "Прошлый год",
  "Later in {month}": "Позже в {month}",
  "Later months": "Следующие месяцы",
  "Left to assign": "Осталось распределить",
@@ -1724,5 +1725,28 @@
   "other": "{n} из {total} категорий в пределах лимита"
  },
  "Where you’d be today if you spent the same amount each day.": "Где вы были бы сегодня, если бы тратили одинаковую сумму каждый день.",
- "Budget is for the whole household.": "Бюджет общий для всей семьи."
+ "Budget is for the whole household.": "Бюджет общий для всей семьи.",
+ "Non-recurring": "Разовые",
+ "No recurring payments": "Нет регулярных платежей",
+ "Same recurring, same prices": "Те же регулярные, те же цены",
+ "household, without recurring": "домохозяйство, без регулярных",
+ "{name}, without recurring": "{name}, без регулярных",
+ "{n} recurring payment": {
+  "one": "{n} регулярный платёж",
+  "few": "{n} регулярных платежа",
+  "many": "{n} регулярных платежей",
+  "other": "{n} регулярных платежа"
+ },
+ "{amount} in {n} recurring payment": {
+  "one": "{amount} в {n} регулярном платеже",
+  "few": "{amount} в {n} регулярных платежах",
+  "many": "{amount} в {n} регулярных платежах",
+  "other": "{amount} в {n} регулярных платежах"
+ },
+ "{n} recurring payment, {amount}": {
+  "one": "{n} регулярный платёж, {amount}",
+  "few": "{n} регулярных платежа, {amount}",
+  "many": "{n} регулярных платежей, {amount}",
+  "other": "{n} регулярных платежа, {amount}"
+ }
 }

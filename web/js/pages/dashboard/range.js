@@ -147,7 +147,7 @@ export function goTx(o) {
 /* ---------- Custom Range: a sheet like Calendar's event dates ----------
    Starts and Ends as rows; the calendar opens under the row being set. Picking the first day moves on
    to the last one. Both sizes use the same sheet. */
-const rp = { a: null, b: null, edge: "a", view: null, pick: false };
+const rp = { a: null, b: null, edge: "a", view: null, mode: "day" };
 const DAYF = () => new Intl.DateTimeFormat(LANG, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
 const dayLabel = (s) => DAYF().format(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8)));
 
@@ -164,8 +164,19 @@ function pickHtml() {
   }
   return h + "</div></div>";
 }
+/* The year in the title opens the years there are: from the household's first to this one */
+function yearsHtml() {
+  const [y] = rp.view, sy = +START.slice(0, 4), ty = +TODAY.slice(0, 4);
+  let h = '<div class="d-cal"><div class="d-calh"><button type="button" class="d-calt on" data-rpick aria-expanded="true">' + esc(String(y)) + icon("right") + "</button></div>" +
+    '<div class="d-calm" role="group" aria-label="' + esc(t("Year")) + '">';
+  for (let k = ty; k >= sy; k--) {
+    h += '<button type="button" data-ryr="' + k + '"' + (k === y ? ' class="on" aria-current="true"' : "") + ' aria-label="' + esc(String(k)) + '">' + esc(String(k)) + "</button>";
+  }
+  return h + "</div></div>";
+}
 function calHtml() {
-  if (rp.pick) return pickHtml();
+  if (rp.mode === "year") return yearsHtml();
+  if (rp.mode === "month") return pickHtml();
   const [y, m] = rp.view, D = dim(y, m), first = ds(y, m, 1);
   const prevOk = ds(y, m, 1) > START, nx = ymAdd(y, m, 1), nextOk = ds(nx[0], nx[1], 1) <= TODAY;
   let h = '<div class="d-cal"><div class="d-calh"><button type="button" class="d-calt" data-rpick aria-expanded="false" aria-label="' + esc(t("Choose a month")) + '">' + esc(monthYear(y, m)) + icon("right") + "</button><span>" +
@@ -196,7 +207,7 @@ function drawRange(root, focusDay) {
 }
 
 export function openRange(r, onApply) {
-  rp.a = r.start; rp.b = r.end; rp.edge = "a"; rp.pick = false;
+  rp.a = r.start; rp.b = r.end; rp.edge = "a"; rp.mode = "day";
   rp.view = ym(rp.a);
   openDialog({
     kind: "sheet",
@@ -219,12 +230,13 @@ export function openRange(r, onApply) {
           if (again) again.focus();
           return;
         }
-        const pk = ev.target.closest("[data-rpick]"), yr = ev.target.closest("[data-ry]"), mo = ev.target.closest("[data-rmo]");
-        if (pk) { rp.pick = !rp.pick; drawRange(root); root.querySelector("[data-rpick]").focus(); return; }
+        const pk = ev.target.closest("[data-rpick]"), yr = ev.target.closest("[data-ry]"), mo = ev.target.closest("[data-rmo]"), yp = ev.target.closest("[data-ryr]");
+        if (pk) { rp.mode = rp.mode === "day" ? "month" : rp.mode === "month" ? "year" : "month"; drawRange(root); root.querySelector("[data-rpick]").focus(); return; }
         if (yr && !yr.disabled) { rp.view = [rp.view[0] + +yr.dataset.ry, rp.view[1]]; drawRange(root); const again = root.querySelector('[data-ry="' + yr.dataset.ry + '"]'); (again && !again.disabled ? again : root.querySelector("[data-rpick]")).focus(); return; }
-        if (mo && !mo.disabled) { rp.view = [rp.view[0], +mo.dataset.rmo]; rp.pick = false; drawRange(root); root.querySelector("[data-rpick]").focus(); return; }
+        if (yp && !yp.disabled) { rp.view = [+yp.dataset.ryr, rp.view[1]]; rp.mode = "month"; drawRange(root); root.querySelector("[data-rpick]").focus(); return; }
+        if (mo && !mo.disabled) { rp.view = [rp.view[0], +mo.dataset.rmo]; rp.mode = "day"; drawRange(root); root.querySelector("[data-rpick]").focus(); return; }
         const e = ev.target.closest("[data-edge]");
-        if (e) { rp.pick = false; rp.edge = e.dataset.edge; rp.view = ym(rp.edge === "a" ? rp.a : rp.b); drawRange(root); root.querySelector('[data-edge="' + rp.edge + '"]').focus(); return; }
+        if (e) { rp.mode = "day"; rp.edge = e.dataset.edge; rp.view = ym(rp.edge === "a" ? rp.a : rp.b); drawRange(root); root.querySelector('[data-edge="' + rp.edge + '"]').focus(); return; }
         const st = ev.target.closest("[data-rv]");
         if (st && !st.disabled) { rp.view = ymAdd(rp.view[0], rp.view[1], +st.dataset.rv); drawRange(root); const again = root.querySelector('[data-rv="' + st.dataset.rv + '"]'); if (again && !again.disabled) again.focus(); }
       });

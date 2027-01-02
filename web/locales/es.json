@@ -542,6 +542,7 @@
  "Last payments": "Últimos pagos",
  "Last seen {when} · signed in {date}": "Última actividad {when} · sesión iniciada el {date}",
  "Last used": "Último uso",
+ "Last year": "Año pasado",
  "Later in {month}": "Más adelante en {month}",
  "Later months": "Meses siguientes",
  "Left to assign": "Por asignar",
@@ -1637,5 +1638,25 @@
   "other": "{n} de {total} categorías dentro del límite"
  },
  "Where you’d be today if you spent the same amount each day.": "Dónde estarías hoy si gastaras lo mismo cada día.",
- "Budget is for the whole household.": "El presupuesto es para todo el hogar."
+ "Budget is for the whole household.": "El presupuesto es para todo el hogar.",
+ "Non-recurring": "No recurrentes",
+ "No recurring payments": "Sin pagos recurrentes",
+ "Same recurring, same prices": "Mismos recurrentes, mismos precios",
+ "household, without recurring": "hogar, sin los recurrentes",
+ "{name}, without recurring": "{name}, sin los recurrentes",
+ "{n} recurring payment": {
+  "one": "{n} pago recurrente",
+  "many": "{n} pagos recurrentes",
+  "other": "{n} pagos recurrentes"
+ },
+ "{amount} in {n} recurring payment": {
+  "one": "{amount} en {n} pago recurrente",
+  "many": "{amount} en {n} pagos recurrentes",
+  "other": "{amount} en {n} pagos recurrentes"
+ },
+ "{n} recurring payment, {amount}": {
+  "one": "{n} pago recurrente, {amount}",
+  "many": "{n} pagos recurrentes, {amount}",
+  "other": "{n} pagos recurrentes, {amount}"
+ }
 }

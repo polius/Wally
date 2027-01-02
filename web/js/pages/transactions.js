@@ -184,12 +184,13 @@ function renderHead(R, P) {
   $("tx-title").innerHTML = esc(T.title) + (sub ? " <span>" + esc(sub) + "</span>" : "");
   $("tx-title").parentNode.setAttribute("aria-label", t("Period: {range}", { range: $("tx-title").textContent }));
   $("tx-title").parentNode.classList.toggle("tx-long", !!$("tx-title").querySelector("span") || $("tx-title").textContent.length > 12);
-  // Five shortcuts; ‹ › step through the rest
-  const [ty, tm] = ym(TODAY), last = ymAdd(ty, tm, -1), plain = !R.fromQuery;
+  // Six shortcuts; ‹ › step through the rest
+  const [ty, tm] = ym(TODAY), last = ymAdd(ty, tm, -1), ly = ty - 1, plain = !R.fromQuery;
   const isM = (q) => S.mode === "month" && S.ym[0] === q[0] && S.ym[1] === q[1];
-  const item = (v, label, on) => '<button type="button" role="menuitemradio" data-pm="' + v + '" aria-checked="' + !!on + '"><span>' + esc(label) + "</span></button>";
+  const item = (v, label, on, dis) => '<button type="button" role="menuitemradio" data-pm="' + v + '" aria-checked="' + !!on + '"' + (dis ? " disabled" : "") + "><span>" + esc(label) + "</span></button>";
   $("tx-pmenu").innerHTML = item("this", t("This month"), plain && isM([ty, tm])) + item("last", t("Last month"), plain && isM(last)) +
-    item("year", t("This year"), plain && S.mode === "year" && S.y === ty) + item("all", t("All time"), plain && S.mode === "all") +
+    item("year", t("This year"), plain && S.mode === "year" && S.y === ty) + item("lastyear", t("Last year"), plain && S.mode === "year" && S.y === ly, ly + "-12-31" < firstDay()) +
+    item("all", t("All time"), plain && S.mode === "all") +
     '<div class="w-menusep" role="separator"></div>' + item("custom", t("Custom range…"), plain && S.mode === "custom");
   const cal = S.view === "cal", st = stepOk();
   const [pb, nb] = $("tx-step").querySelectorAll("button");
@@ -355,11 +356,11 @@ function showCal() {
   S.view = "cal"; S.open = false;
   render();
 }
-function setRange(mode) {
+function setRange(mode, y) {
   const was = S.mode;
   S.mode = mode;
   if (mode === "month" && was !== "month") S.ym = ym(TODAY);
-  if (mode === "year") S.y = +TODAY.slice(0, 4);
+  if (mode === "year") S.y = y === undefined ? +TODAY.slice(0, 4) : y;
   S.searchAll = false; S.day = null; S.sel = null; S.open = false;
   if (mode !== "month") S.view = "list";
   render();
@@ -443,6 +444,7 @@ function onClick(ev) {
   if (pm) {
     const v = pm.dataset.pm;
     if (v === "custom") return setTimeout(() => openRangeSheet((o) => { Object.assign(S, o, { searchAll: false, day: null, sel: null, open: false }); if (S.mode !== "month") S.view = "list"; render(); }));
+    if (v === "lastyear") return setRange("year", +TODAY.slice(0, 4) - 1);
     if (v === "year" || v === "all") return setRange(v);
     const [ty, tm] = ym(TODAY);
     S.mode = "month"; S.ym = v === "last" ? ymAdd(ty, tm, -1) : [ty, tm]; S.searchAll = false; S.day = null; S.sel = null; S.open = false; S.calDay = null;

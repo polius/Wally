@@ -1,6 +1,6 @@
 /* Summary, the page at /: how this month is going, where it's heading, then the details.
    The title is the period ("November ▾"): ‹ › beside it step a month (or a year), and it opens a short
-   menu: This month, Last month, This year, All time, Custom range….
+   menu: This month, Last month, This year, Last year, All time, Custom range….
    The layout and its sections are in dashboard/summary.js; this file wires the page. */
 import { state, t, esc, icon, rerank, TODAY, ym, monthName } from "../core.js";
 import { navigate, headActions } from "../shell.js";
@@ -72,6 +72,7 @@ function onClick(ev) {
     if (v === "custom") { setTimeout(pickCustom); return; }
     if (v === "this") setMode("month");
     else if (v === "last") { const now = [+TODAY.slice(0, 4), +TODAY.slice(5, 7)], q = now[1] === 1 ? [now[0] - 1, 12] : [now[0], now[1] - 1]; setMonth(q[0], q[1]); }
+    else if (v === "lastyear") setYear(+TODAY.slice(0, 4) - 1);
     else setMode(v);
     render();
     return;

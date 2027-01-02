@@ -6,6 +6,7 @@
 import {
   t, tn, esc, state, pct, TODAY, totals, cat, pname, ppastel, couple, initial, monthYear, F, dlab, ds, dim, amt, f, bigMoney } from "../../core.js";
 import { highlights, dayRows, billRows, monthRows, spanBillRows, sharedText, splitParts, spanTitle, spanSub, budgetHeadParts, budgetName } from "../review.js";
+import { diagram } from "../dashboard/cashflow.js";
 
 /* Paper is white whatever the app's theme, and it prints in black and grey: green and red only for
    money, category colours only on the small dots that name them */
@@ -72,7 +73,7 @@ function kpiBlock(m) {
   const k = (label, cur, p, us, goodUp) => "<div><span>" + esc(label) + "</span><b>" + bigMoney(cur) + "</b>" + (prev ? delta(cur, p, goodUp, PM) : "") +
     (m.kind === "all" ? "<small>" + esc(t("{amount} a month", { amount: f(cur / m.nm) })) + "</small>" : u.n ? "<small>" + esc(t("Usual {amount}", { amount: f(us) })) + "</small>" : "") + "</div>";
   return '<div class="pr-kpi">' + k(t("Came in"), s.inc, prev && prev.inc, u.inc, true) + k(t("Went out"), s.exp, prev && prev.exp, u.exp, false) +
-    k(t("Bills"), s.bills, prev && prev.bills, u.bills, false) + k(t("Everyday"), s.day, prev && prev.day, u.day, false) + "</div>";
+    k(t("Recurring"), s.bills, prev && prev.bills, u.bills, false) + k(t("Non-recurring"), s.day, prev && prev.day, u.day, false) + "</div>";
 }
 /* Where it went: a dot names the category, the bar says who spent it */
 function catsBlock(m) {
@@ -93,7 +94,24 @@ function catsBlock(m) {
   }
   const sub = m.kind ? (m.kind === "year" && m.hasPrev ? t("against {year}", { year: m.PY }) : "") : u.n ? t("against the {n} months before", { n: u.n }) : "";
   return section(esc(t("Where it went")), esc(sub),
-    '<div class="pr-cat' + (m.kind ? " long" : "") + '">' + rows + "</div>" + (couple() ? '<p class="pr-note">' + sharedText(m) + "</p>" : ""), "", splitKey());
+    '<div class="pr-cat' + (m.kind ? " long" : "") + '">' + rows + "</div>", "", splitKey());
+}
+/* Cashflow: the two-sided diagram, drawn with the report's own inks and colours */
+function cashflowBlock(m) {
+  if (!m.cf) return "";
+  return section(esc(t("Cashflow")), "", '<div class="pr-cfbox"></div>');
+}
+function drawCashflowPrint(box, m) {
+  const d = m.cf.d, r = m.cf.r;
+  const rows = Math.max(Math.min(d.sources.length, 5), Math.min(d.uses.length, 8));
+  const w = 683, h = Math.max(210, 34 + rows * 34);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "chart pr-chart pr-cf");
+  svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", t("Cashflow"));
+  box.appendChild(svg);
+  diagram(svg, w, h, d, false, r);
 }
 /* The month's limits: spent against each, grey, or red when over; what was left or over */
 function budgetBlock(m) {
@@ -133,11 +151,10 @@ function peopleBlock(m) {
   const { a, b } = m, PM = before(m);
   const cards = state.people.map((p) => {
     const key = String(p.id), tt = totals(a, b, key);
-    let own = 0, paid = 0;
+    let own = 0;
     for (const x of state.tx) {
       if (x.type !== "expense" || x.d < a || x.d > b) continue;
       if (x.p === key) own += x.a;
-      if (x.p === null && x.by === key) paid += x.a;
     }
     const pe = !m.hasPrev ? null : m.kind ? totals(m.pa, m.pb, key).exp : totals(ds(m.pq[0], m.pq[1], 1), ds(m.pq[0], m.pq[1], dim(m.pq[0], m.pq[1])), key).exp;
     const kept = tt.net >= 0;
@@ -145,23 +162,24 @@ function peopleBlock(m) {
     return '<div class="pr-person"><div class="pr-ph">' + avatar(key) + "<b>" + esc(p.name) + '</b><span class="pr-kept ' + (kept ? "good" : "bad") + '">' +
       esc(kept ? (tt.inc ? t("Kept {amount} · {pct}", { amount: f(tt.net), pct: pct(tt.rate) }) : t("Nothing spent")) : t("Over by {amount}", { amount: f(-tt.net) })) + "</span></div>" +
       '<ul class="pr-facts">' + li(t("Earned"), f(tt.inc)) + li(t("Spent, with their share"), f(tt.exp)) + li(t("On their own"), f(own)) + li(t("Their share of shared costs"), f(tt.exp - own)) +
-      li(t("Paid for shared costs"), f(paid)) + (pe !== null ? "<li><span>" + esc(t("Against {month}", { month: PM })) + "</span>" + short(tt.exp, pe) + "</li>" : "") + "</ul></div>";
+      (pe !== null ? "<li><span>" + esc(t("Against {month}", { month: PM })) + "</span>" + short(tt.exp, pe) + "</li>" : "") + "</ul></div>";
   }).join("");
-  return section(esc(t("Each of you")), esc(t("spending includes each person’s share of shared costs")), '<div class="pr-people n' + Math.min(state.people.length, 3) + '">' + cards + "</div>");
+  const sh = sharedText(m);
+  return section(esc(t("Each of you")), esc(t("spending includes each person’s share of shared costs")), '<div class="pr-people n' + Math.min(state.people.length, 3) + '">' + cards + "</div>" + (sh ? '<p class="pr-note">' + sh + "</p>" : ""));
 }
 function daysBillsBlock(m) {
   const list = (rows) => '<ul class="pr-kv">' + rows.map(([k, v]) => "<li><span>" + k + "</span><b>" + v + "</b></li>").join("") + "</ul>";
   if (m.kind) return '<div class="pr-two">' + section(esc(t("Month by month")), "", list(monthRows(m))) +
-    section(esc(t("Bills")), esc(tn(m.billsN, "{n} payment, {amount}", "{n} payments, {amount}", { amount: f(m.s.bills) })), list(spanBillRows(m))) + "</div>";
+    section(esc(t("Recurring")), esc(tn(m.billsN, "{n} recurring payment, {amount}", "{n} recurring payments, {amount}", { amount: f(m.s.bills) })), list(spanBillRows(m))) + "</div>";
   return '<div class="pr-two">' +
-    section(esc(t("Day by day")), m.sc === "all" ? esc(t("household, without bills")) : esc(t("{name}, without bills", { name: pname(m.sc) })), list(dayRows(m))) +
-    section(esc(t("Bills")), esc(tn(m.billsN, "{n} payment, {amount}", "{n} payments, {amount}", { amount: f(m.s.bills) })), list(pdfBills(m))) + "</div>";
+    section(esc(t("Day by day")), m.sc === "all" ? esc(t("household, without recurring")) : esc(t("{name}, without recurring", { name: pname(m.sc) })), list(dayRows(m))) +
+    section(esc(t("Recurring")), esc(tn(m.billsN, "{n} recurring payment, {amount}", "{n} recurring payments, {amount}", { amount: f(m.s.bills) })), list(pdfBills(m))) + "</div>";
 }
 /* Bills on paper: against last month, next month's total, and its first bill on a line of its own */
 function pdfBills(m) {
   const rows = billRows(m), nx = m.next, next = rows[rows.length - 1];
   const out = rows.slice(1, -1);
-  out.push([next[0], nx.n ? esc(tn(nx.n, "{amount} in {n} bill", "{amount} in {n} bills", { amount: f(nx.sum) })) : next[1]]);
+  out.push([next[0], nx.n ? esc(tn(nx.n, "{amount} in {n} recurring payment", "{amount} in {n} recurring payments", { amount: f(nx.sum) })) : next[1]]);
   if (nx.n && nx.first) out.push([esc(t("First")), esc(t("{name} on {date}", { name: nx.first.n, date: dlab(nx.first.d) }))]);
   return out;
 }
@@ -187,7 +205,7 @@ function build(m) {
   root.lang = document.documentElement.lang;
   document.body.appendChild(root);
   // Page 1 answers "how did we do"; page 2 starts with the month's limits when it had any, else with the people
-  const blocks = [[titleBlock(m)], [heroBlock(m)], [kpiBlock(m)], [catsBlock(m)], [changedBlock(m)], [budgetBlock(m), true], [peopleBlock(m), !m.budget], [daysBillsBlock(m), !couple()], [knowBlock(m)]].filter((x) => x[0]);
+  const blocks = [[titleBlock(m)], [heroBlock(m)], [kpiBlock(m)], [catsBlock(m)], [cashflowBlock(m)], [changedBlock(m)], [budgetBlock(m), true], [peopleBlock(m), !m.budget], [daysBillsBlock(m), !couple()], [knowBlock(m)]].filter((x) => x[0]);
   let page = sheet(m, true), body = page.querySelector(".pr-body");
   root.appendChild(page);
   const next = () => { page = sheet(m, false); root.appendChild(page); body = page.querySelector(".pr-body"); };
@@ -197,6 +215,8 @@ function build(m) {
     box.className = "pr-blk";
     box.innerHTML = html;
     body.appendChild(box);
+    const cfbox = box.querySelector(".pr-cfbox");
+    if (cfbox) drawCashflowPrint(cfbox, m);
     // Doesn't fit: the section starts the next page
     if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) {
       box.remove();

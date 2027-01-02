@@ -65,6 +65,8 @@ function fold(list, max) {
 const columns = (d, big) => (big ? [d.sources, d.uses] : [fold(d.sources, MAX_LEFT), fold(d.uses, MAX_RIGHT)]);
 const rows = (d, big) => Math.max(...columns(d, big).map((c) => c.length));
 const describe = (d) => t("Cashflow") + ": " + d.sources.concat(d.uses).map((x) => x.name + " " + f(x.v)).join(", ");
+/* A flow opens its transactions: Summary uses goTx, a review passes its own period */
+const navigateTx = (r, o) => (r && r.goTx ? r.goTx(o) : goTx(o));
 
 /* "(November)", "(November 2025)", "(2026)", "(All time)", "(1 Jan – 5 Mar)" */
 function periodName(r) {
@@ -144,7 +146,7 @@ function docked(svg, w, h, d, k) {
   if (mid) flows(L, false);
 }
 
-function diagram(svg, w, h, d, big, r) {
+export function diagram(svg, w, h, d, big, r) {
   const roomy = big && w >= 560, namesOnly = big || w < 280; // the bigger view has its list; a very narrow card has no room
   const [L, R] = columns(d, big).map((c) => c.map((x) => ({ ...x, name: (!roomy && x.short) || x.name })));
   const mid = L.length > 1, top = 4, bottom = 4, avail = h - top - bottom, thin = 3;
@@ -231,7 +233,7 @@ function diagram(svg, w, h, d, big, r) {
     const go = () => {
       hideTip();
       if (x.gone) { openCashflow(r); return; }
-      goTx(x.person ? { person: x.person, income: true } : { cat: x.cat });
+      navigateTx(r, x.person ? { person: x.person, income: true } : { cat: x.cat });
     };
     g.addEventListener("click", () => { if (!touched || x.gone) go(); });
     g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
@@ -312,7 +314,7 @@ export function openCashflow(r) {
         const x = item(k);
         if (!x.cat && !x.person) return;
         closeDialog();
-        goTx(x.person ? { person: x.person, income: true } : { cat: x.cat });
+        navigateTx(r, x.person ? { person: x.person, income: true } : { cat: x.cat });
       });
     },
   });

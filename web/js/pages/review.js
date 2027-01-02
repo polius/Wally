@@ -7,10 +7,11 @@
 import {
   t, tn, esc, state, f, fk, pct, pad, ds, dim, addD, wd, ym, ymAdd, TODAY, START, totals, byCat, amt,
   tile, cat, cc, av, pname, ppastel, couple, isIncomeCat, dlab, dlabW, monthYear, F, icon, bigMoney } from "../core.js";
-import { hover, row, hideTip } from "../ui.js";
+import { hover, row, hideTip, draw } from "../ui.js";
 import { navigate, setScope, closeMenus } from "../shell.js";
 import { occurrences, ruleAmt, ruleHist, shortDesc, isIncome, nextOf, perMonth } from "../sched.js";
 import { EVERYTHING, limitsIn, figure } from "../budget.js";
+import { cashflow, drawCashflow } from "./dashboard/cashflow.js";
 
 let root = null;
 let shown = null;        // [year, month] on screen, in Month in review
@@ -319,6 +320,24 @@ function computeSpan(sp, sc) {
 }
 /* Where a span's links go: Transactions and Summary over the same year, or all time */
 const spanTx = (m) => "/transactions?" + (m.kind === "year" ? "mode=year&year=" + m.sp.y : "mode=all");
+/* The recap's cashflow: the same diagram as Summary's card, over this month, year or all time */
+function withCashflow(m) {
+  const r = {
+    start: m.a, end: m.b, month: !m.kind, current: m.kind ? !!m.running : false,
+    title: m.kind ? spanTitle(m) : monthYear(m.q[0], m.q[1]),
+  };
+  r.goTx = (o) => {
+    const base = m.kind ? spanTx(m) : "/transactions?month=" + mkey(m.q);
+    const q = new URLSearchParams();
+    if (o.cat) q.set("cat", o.cat);
+    if (o.person) { q.set("type", o.income ? "income" : "expense"); q.set("person", o.person); }
+    hideTip();
+    navigate(base + (base.includes("?") ? "&" : "?") + q.toString());
+  };
+  const d = cashflow(r);
+  m.cf = d.total > 0 ? { d, r } : null;
+  return m;
+}
 const spanSum = (m) => (m.kind === "year" ? "/?year=" + m.sp.y : "/?range=all");
 export const spanTitle = (m) => (m.kind === "year" ? String(m.sp.y) : t("All time"));
 export const spanSub = (m) => (m.kind === "year" ? (m.running ? t("Year so far") : t("Year in review")) : t("Since {date}", { date: monthYear(+START.slice(0, 4), +START.slice(5, 7)) }));
@@ -365,10 +384,11 @@ function render() {
     return;
   }
   shown = clamp(shown);
-  const m = (current = span ? computeSpan(span, state.scope) : compute(shown, state.scope));
-  STORY = (couple() ? 5 : 4) - (m.kind === "all" ? 1 : 0) + (m.budget ? 1 : 0);
+  const m = (current = withCashflow(span ? computeSpan(span, state.scope) : compute(shown, state.scope)));
+  STORY = (couple() ? 5 : 4) - (m.kind === "all" ? 1 : 0) + (m.budget ? 1 : 0) + (m.cf ? 1 : 0);
   story = Math.min(story, STORY - 1);
   root.innerHTML = '<div class="w-mrpage"><article class="w-mrev" aria-labelledby="mr-title">' + desktop(m) + "</article>" + phoneStory(m) + "</div>";
+  if (m.cf) { drawCashflow("mr-cashflow", m.cf.d, m.cf.r); drawCashflow("mr-cashflow-p", m.cf.d, m.cf.r); }
   wireHeader(m);
   wireDesktop(m);
   wireStory(m);
@@ -451,11 +471,11 @@ function tiles(m) {
   if (m.kind === "all") {
     // Nothing before all time: what a month comes to instead
     const tl = (label, cur) => '<div class="w-mrtile"><span>' + label + '</span><b class="amt">' + bigMoney(cur) + '</b><span class="w-mrd">' + t("{amount} a month", { amount: f(cur / m.nm) }) + "</span></div>";
-    return '<div class="w-mrtiles">' + tl(t("Came in"), s.inc) + tl(t("Went out"), s.exp) + tl(t("Bills"), s.bills) + tl(t("Everyday"), s.day) + "</div>";
+    return '<div class="w-mrtiles">' + tl(t("Came in"), s.inc) + tl(t("Went out"), s.exp) + tl(t("Recurring"), s.bills) + tl(t("Non-recurring"), s.day) + "</div>";
   }
   const tl = (label, cur, p, goodUp) => '<div class="w-mrtile"><span>' + label + '</span><b class="amt">' + bigMoney(cur) + "</b>" + (prev ? cmpPrev(cur, p, goodUp, PM) : "") + "</div>";
   return '<div class="w-mrtiles">' + tl(t("Came in"), s.inc, prev && prev.inc, true) + tl(t("Went out"), s.exp, prev && prev.exp, false) +
-    tl(t("Bills"), s.bills, prev && prev.bills, false) + tl(t("Everyday"), s.day, prev && prev.day, false) + "</div>";
+    tl(t("Recurring"), s.bills, prev && prev.bills, false) + tl(t("Non-recurring"), s.day, prev && prev.day, false) + "</div>";
 }
 /* "Same as September", "283 € less" */
 function cmpPrev(cur, prev, goodUp, month) {
@@ -569,9 +589,9 @@ export function dayRows(m) {
 /* Bills: this month, against the one before, and the next */
 export function billRows(m) {
   const PM = m.hasPrev ? monthOnly(m.pq) : null, nx = m.next;
-  const rows = [[t("In {month}", { month: monthOnly(m.q) }), tn(m.billsN, "{n} bill", "{n} bills") + " · " + f(m.s.bills)]];
-  if (PM) rows.push([t("Against {month}", { month: PM }), m.changes.length ? m.changes.slice(0, 2).map((x) => x.h).join(", ") + (m.changes.length > 2 ? " " + tn(m.changes.length - 2, "and {n} more", "and {n} more") : "") : t("Same bills, same prices")]);
-  rows.push([esc(monthOnly(m.nq)), nx.n ? (nx.first ? t("{amount}, first {name} on {date}", { amount: f(nx.sum), name: esc(nx.first.n), date: esc(dlab(nx.first.d)) }) : f(nx.sum)) : t("No bills")]);
+  const rows = [[t("In {month}", { month: monthOnly(m.q) }), tn(m.billsN, "{n} recurring payment", "{n} recurring payments") + " · " + f(m.s.bills)]];
+  if (PM) rows.push([t("Against {month}", { month: PM }), m.changes.length ? m.changes.slice(0, 2).map((x) => x.h).join(", ") + (m.changes.length > 2 ? " " + tn(m.changes.length - 2, "and {n} more", "and {n} more") : "") : t("Same recurring, same prices")]);
+  rows.push([esc(monthOnly(m.nq)), nx.n ? (nx.first ? t("{amount}, first {name} on {date}", { amount: f(nx.sum), name: esc(nx.first.n), date: esc(dlab(nx.first.d)) }) : f(nx.sum)) : t("No recurring payments")]);
   return rows;
 }
 /* A year or all time, month by month, as four facts */
@@ -585,8 +605,8 @@ export function monthRows(m) {
   return rows;
 }
 export function spanBillRows(m) {
-  const rows = [[m.kind === "year" ? t("In {month}", { month: String(m.sp.y) }) : t("Since {date}", { date: monthYear(+START.slice(0, 4), +START.slice(5, 7)) }), tn(m.billsN, "{n} bill", "{n} bills") + " · " + f(m.s.bills)]];
-  rows.push([t("Changes"), m.changes.length ? m.changes.slice(0, 2).map((x) => x.h).join(", ") + (m.changes.length > 2 ? " " + tn(m.changes.length - 2, "and {n} more", "and {n} more") : "") : t("Same bills, same prices")]);
+  const rows = [[m.kind === "year" ? t("In {month}", { month: String(m.sp.y) }) : t("Since {date}", { date: monthYear(+START.slice(0, 4), +START.slice(5, 7)) }), tn(m.billsN, "{n} recurring payment", "{n} recurring payments") + " · " + f(m.s.bills)]];
+  rows.push([t("Changes"), m.changes.length ? m.changes.slice(0, 2).map((x) => x.h).join(", ") + (m.changes.length > 2 ? " " + tn(m.changes.length - 2, "and {n} more", "and {n} more") : "") : t("Same recurring, same prices")]);
   rows.push([t("Every month now"), f(m.billNow)]);
   return rows;
 }
@@ -611,39 +631,49 @@ function desktop(m) {
   let html = header(m) +
     '<section class="w-mrs w-mrtop" aria-label="' + esc(t("Summary")) + '"><div class="w-mrhero"><div><span class="k">' + (s.net >= 0 ? t("Kept") : t("Overspent")) + '</span><div class="big amt' + (s.net < 0 ? " neg" : "") + '">' + bigMoney(Math.abs(s.net)) + "</div><p>" + m.head + "</p></div>" +
     keptBars(m) + "</div>" + tiles(m) + "</section>";
-  html += sec("mr-where", t("Where it went"), whereRows(m) + (couple() ? '<p class="w-mrnote" id="mr-shared">' + sharedText(m) + "</p>" : ""), splitKey());
+  html += sec("mr-where", t("Where it went"), whereRows(m), splitKey());
+  if (m.cf) html += sec("mr-cf", t("Cashflow"), '<div class="w-mrcf" id="mr-cashflow"></div>');
   if (m.kind !== "all") html += sec("mr-chg", t("What changed"), changed(m));
   if (m.budget) html += sec("mr-bud", t("Budget"), budgetRows(m), '<span class="w-mrd">' + budgetHeadHtml(m.budget) + "</span>");
-  if (couple()) html += sec("mr-ppl", t("Each of you"), '<div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>");
+  if (couple()) { const sh = sharedText(m); html += sec("mr-ppl", t("Each of you"), '<div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>" + (sh ? '<p class="w-mrnote">' + sh + "</p>" : "")); }
   html += '<div class="w-mr2"><section class="w-mrcol" aria-labelledby="mr-days"><h2 id="mr-days">' + (m.kind ? t("Month by month") : t("Day by day")) + "</h2>" + kvList(m.kind ? monthRows(m) : dayRows(m)) + "</section>" +
-    '<section class="w-mrcol" aria-labelledby="mr-bills"><h2 id="mr-bills">' + t("Bills") + "</h2>" + kvList(m.kind ? spanBillRows(m) : billRows(m)) + "</section></div>";
+    '<section class="w-mrcol" aria-labelledby="mr-bills"><h2 id="mr-bills">' + t("Recurring") + "</h2>" + kvList(m.kind ? spanBillRows(m) : billRows(m)) + "</section></div>";
   html += sec("mr-know", t("Worth knowing"), knowTiles(m));
   html += '<footer class="w-mrf"><a class="w-btn ghost" href="' + (m.kind ? spanTx(m) : "/transactions?month=" + mkey(m.q)) + '" data-link>' + t("See transactions") + '</a><a class="w-btn primary" href="' + (m.kind ? spanSum(m) : "/?month=" + mkey(m.q)) + '" data-link>' + t("Open in Summary") + "</a></footer>";
   return html;
 }
 
-/* Shared costs this month, and who paid them */
-export function sharedText(m) {
-  const { a, b } = m, by = {};
-  let n = 0, tot = 0;
+/* Shared costs in the period, and who paid them. Totals are full amounts (household). */
+export function sharedSummary(m) {
+  const by = {};
+  let n = 0, tot = 0, unknown = 0;
   for (const x of state.tx) {
-    if (x.p !== null || x.type !== "expense" || x.d < a || x.d > b) continue;
+    if (x.p !== null || x.type !== "expense" || x.d < m.a || x.d > m.b) continue;
     n++; tot += x.a;
-    if (x.by) by[x.by] = (by[x.by] || 0) + x.a;
+    if (x.by == null) unknown += x.a;
+    else { const k = String(x.by); by[k] = (by[k] || 0) + x.a; }
   }
-  if (!n) return m.kind ? t("No shared costs.") : t("No shared costs this month.");
+  return { n, tot, by, unknown };
+}
+export function sharedText(m) {
+  const { n, tot, by, unknown } = sharedSummary(m);
+  if (!n || m.sc !== "all") return "";
   let text = tn(n, "{amount} in {n} shared cost.", "{amount} in {n} shared costs.", { amount: f(tot) });
-  const payers = state.people.filter((p) => by[String(p.id)]).map((p) => t("{name} paid {amount}", { name: esc(p.name), amount: f(by[String(p.id)]) }));
-  if (payers.length) text += " " + payers.join(", ") + ".";
+  if (unknown < 0.005) {
+    const payers = state.people.filter((p) => by[String(p.id)]).map((p) => t("{name} paid {amount}", { name: esc(p.name), amount: f(by[String(p.id)]) }));
+    if (payers.length) text += " " + payers.join(", ") + ".";
+  }
   return text;
 }
 
+const shareOf = (v, total) => (total > 0 && v / total < 0.005 ? "<" + pct(0.01) : pct(total > 0 ? v / total : 0));
+const catTip = (m, k, label) => "<b>" + catName(k) + ", " + esc(label) + " · " + esc(t("{pct} of spending", { pct: shareOf(m.c[k], m.s.exp) })) + "</b>" +
+  splitParts(m, k).map((p) => row(p.cls === "sh" ? t("Shared") : esc(pname(p.id)), f(p.v) + " · " + shareOf(p.v, m.c[k]))).join("");
 function wireDesktop(m) {
   if (m.kind) {
     root.querySelectorAll("[data-cat]").forEach((x) => {
       const k = x.dataset.cat;
-      hover(x, () => "<b>" + catName(k) + ", " + esc(spanTitle(m)) + "</b>" + splitParts(m, k).map((p) => row(p.cls === "sh" ? t("Shared") : esc(pname(p.id)), f(p.v))).join("") +
-        (m.hasPrev ? row(esc(m.PY), f(m.cp[k] || 0)) : ""));
+      hover(x, () => catTip(m, k, spanTitle(m)) + (m.hasPrev ? row(esc(m.PY), f(m.cp[k] || 0)) : ""));
     });
     root.querySelectorAll("[data-mrm]").forEach((x) => {
       const h = m.hist.find((y) => y.key === x.dataset.mrm);
@@ -656,8 +686,7 @@ function wireDesktop(m) {
   const PM = monthOnly(m.pq), M = monthOnly(m.q);
   root.querySelectorAll("[data-cat]").forEach((x) => {
     const k = x.dataset.cat;
-    hover(x, () => "<b>" + catName(k) + ", " + esc(M) + "</b>" + splitParts(m, k).map((p) => row(p.cls === "sh" ? t("Shared") : esc(pname(p.id)), f(p.v))).join("") +
-      (m.hasPrev ? row(esc(PM), f(m.cp[k] || 0)) : "") + (m.u.n ? row(t("Usual"), f(m.cu[k] || 0)) : ""));
+    hover(x, () => catTip(m, k, M) + (m.hasPrev ? row(esc(PM), f(m.cp[k] || 0)) : "") + (m.u.n ? row(t("Usual"), f(m.cu[k] || 0)) : ""));
   });
   root.querySelectorAll("[data-mrm]").forEach((x) => {
     const h = m.hist.find((y) => mkey(y.q) === x.dataset.mrm);
@@ -677,14 +706,14 @@ function phoneStory(m) {
   const top = keys.length ? c[keys[0]] : 1;
   pages.push([t("Where it went"), '<h2 class="w-mrsh">' + t("Where it went") + "</h2>" + splitKey() +
     (keys.length ? '<div class="w-mrcard">' + keys.slice(0, 6).map((k) => '<a class="w-mrpw" href="' + catHref(m, k) + '" data-link><span class="top">' + tile(k, 30) + "<b>" + catName(k) + '</b><span class="amt">' + f(c[k]) + "</span></span>" +
-      splitBar(m, k, ((c[k] / top) * 100).toFixed(1)) + vsUsual(m, k) + "</a>").join("") + "</div>" : '<p class="w-hint">' + (m.kind ? t("No spending.") : t("No spending this month.")) + "</p>") +
-    (couple() ? '<p class="w-mrnote">' + sharedText(m) + "</p>" : "")]);
+      splitBar(m, k, ((c[k] / top) * 100).toFixed(1)) + vsUsual(m, k) + "</a>").join("") + "</div>" : '<p class="w-hint">' + (m.kind ? t("No spending.") : t("No spending this month.")) + "</p>")]);
+  if (m.cf) pages.push([t("Cashflow"), '<h2 class="w-mrsh">' + t("Cashflow") + '</h2><div class="w-mrcf w-mrcf-ph" id="mr-cashflow-p"></div>']);
   if (m.kind !== "all") pages.push([t("What changed"), '<h2 class="w-mrsh">' + t("What changed") + "</h2>" + changed(m)]);
   if (m.budget) pages.push([t("Budget"), budgetPhone(m)]);
-  if (couple()) pages.push([t("Each of you"), '<h2 class="w-mrsh">' + t("Each of you") + '</h2><div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>"]);
+  if (couple()) { const sh = sharedText(m); pages.push([t("Each of you"), '<h2 class="w-mrsh">' + t("Each of you") + '</h2><div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>" + (sh ? '<p class="w-mrnote">' + sh + "</p>" : "")]); }
   const dayT = m.kind ? t("Month by month") : t("Day by day");
   pages.push([dayT, '<h2 class="w-mrsh">' + dayT + '</h2><div class="w-mrcard">' + kvList(m.kind ? monthRows(m) : dayRows(m)) + "</div>" +
-    '<h2 class="w-mrsh sm">' + t("Bills") + '</h2><div class="w-mrcard">' + kvList(m.kind ? spanBillRows(m) : billRows(m)) + "</div>" +
+    '<h2 class="w-mrsh sm">' + t("Recurring") + '</h2><div class="w-mrcard">' + kvList(m.kind ? spanBillRows(m) : billRows(m)) + "</div>" +
     '<h2 class="w-mrsh sm">' + t("Worth knowing") + "</h2>" + knowTiles(m) +
     '<div class="w-mrsfoot"><a class="w-btn ghost" href="' + (m.kind ? spanTx(m) : "/transactions?month=" + mkey(m.q)) + '" data-link>' + t("See transactions") + '</a><a class="w-btn primary" href="' + (m.kind ? spanSum(m) : "/?month=" + mkey(m.q)) + '" data-link>' + t("Open in Summary") + "</a></div>"]);
   const bars = '<div class="w-story" aria-hidden="true">' + pages.map((x, i) => '<i class="' + (i <= story ? "on" : "") + '"></i>').join("") + "</div>";
@@ -704,6 +733,7 @@ function setStory(i) {
   box.querySelector("#mr-sback").hidden = story === 0;
   box.querySelector("#mr-snext").hidden = story === STORY - 1;
   box.querySelector(".w-mrsn").textContent = t("{n} of {total}", { n: story + 1, total: STORY });
+  if (box.querySelector("#mr-cashflow-p")) draw("mr-cashflow-p");
   window.scrollTo(0, 0);
 }
 function wireStory() {

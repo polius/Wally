@@ -657,14 +657,15 @@ export function openYear(r) {
   });
 }
 
-/* ---------- the period menu under the title: five shortcuts ---------- */
+/* ---------- the period menu under the title: six shortcuts ---------- */
 export function periodMenu() {
-  const now = ym(TODAY), lm = ymAdd(now[0], now[1], -1);
+  const now = ym(TODAY), lm = ymAdd(now[0], now[1], -1), ly = now[0] - 1;
   const isMonth = (q) => view.mode === "month" && view.ym[0] === q[0] && view.ym[1] === q[1];
   const item = (v, l, on, dis) => '<button type="button" role="menuitemradio" data-pm="' + v + '" aria-checked="' + on + '"' + (dis ? " disabled" : "") + "><span>" + esc(l) + "</span></button>";
   return item("this", t("This month"), isMonth(now)) +
     item("last", t("Last month"), isMonth(lm), ds(lm[0], lm[1], dim(lm[0], lm[1])) < START) +
     item("year", t("This year"), view.mode === "year" && view.y === now[0]) +
+    item("lastyear", t("Last year"), view.mode === "year" && view.y === ly, ly + "-12-31" < START) +
     item("all", t("All time"), view.mode === "all") +
     '<div class="w-menusep" role="separator"></div>' +
     item("custom", t("Custom range…"), view.mode === "custom");
