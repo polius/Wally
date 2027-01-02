@@ -1899,5 +1899,34 @@
   "other": "{n} من {total} فئات ضمن الحد"
  },
  "Where you’d be today if you spent the same amount each day.": "أين كنت ستكون اليوم لو أنفقت المبلغ نفسه كل يوم.",
- "Budget is for the whole household.": "الميزانية للأسرة بأكملها."
+ "Budget is for the whole household.": "الميزانية للأسرة بأكملها.",
+ "Non-recurring": "غير متكررة",
+ "No recurring payments": "لا مدفوعات متكررة",
+ "Same recurring, same prices": "نفس المدفوعات المتكررة، نفس الأسعار",
+ "household, without recurring": "الأسرة، دون المتكررة",
+ "{name}, without recurring": "{name}، دون المتكررة",
+ "{n} recurring payment": {
+  "zero": "لا مدفوعات متكررة",
+  "one": "دفعة متكررة واحدة",
+  "two": "دفعتان متكررتان",
+  "few": "{n} مدفوعات متكررة",
+  "many": "{n} دفعة متكررة",
+  "other": "{n} دفعة متكررة"
+ },
+ "{amount} in {n} recurring payment": {
+  "zero": "{amount} في {n} دفعة متكررة",
+  "one": "{amount} في دفعة متكررة واحدة",
+  "two": "{amount} في دفعتين متكررتين",
+  "few": "{amount} في {n} مدفوعات متكررة",
+  "many": "{amount} في {n} دفعة متكررة",
+  "other": "{amount} في {n} دفعة متكررة"
+ },
+ "{n} recurring payment, {amount}": {
+  "zero": "{n} دفعة متكررة، {amount}",
+  "one": "دفعة متكررة واحدة، {amount}",
+  "two": "دفعتان متكررتان، {amount}",
+  "few": "{n} مدفوعات متكررة، {amount}",
+  "many": "{n} دفعة متكررة، {amount}",
+  "other": "{n} دفعة متكررة، {amount}"
+ }
 }

@@ -1638,5 +1638,25 @@
   "other": "{n} de {total} categories dins del límit"
  },
  "Where you’d be today if you spent the same amount each day.": "On series avui si gastessis el mateix cada dia.",
- "Budget is for the whole household.": "El pressupost és per a tota la llar."
+ "Budget is for the whole household.": "El pressupost és per a tota la llar.",
+ "Non-recurring": "No recurrents",
+ "No recurring payments": "Sense pagaments recurrents",
+ "Same recurring, same prices": "Els mateixos recurrents, els mateixos preus",
+ "household, without recurring": "llar, sense els recurrents",
+ "{name}, without recurring": "{name}, sense els recurrents",
+ "{n} recurring payment": {
+  "one": "{n} pagament recurrent",
+  "many": "{n} pagaments recurrents",
+  "other": "{n} pagaments recurrents"
+ },
+ "{amount} in {n} recurring payment": {
+  "one": "{amount} en {n} pagament recurrent",
+  "many": "{amount} en {n} pagaments recurrents",
+  "other": "{amount} en {n} pagaments recurrents"
+ },
+ "{n} recurring payment, {amount}": {
+  "one": "{n} pagament recurrent, {amount}",
+  "many": "{n} pagaments recurrents, {amount}",
+  "other": "{n} pagaments recurrents, {amount}"
+ }
 }

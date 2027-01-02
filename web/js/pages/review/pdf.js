@@ -73,7 +73,7 @@ function kpiBlock(m) {
   const k = (label, cur, p, us, goodUp) => "<div><span>" + esc(label) + "</span><b>" + bigMoney(cur) + "</b>" + (prev ? delta(cur, p, goodUp, PM) : "") +
     (m.kind === "all" ? "<small>" + esc(t("{amount} a month", { amount: f(cur / m.nm) })) + "</small>" : u.n ? "<small>" + esc(t("Usual {amount}", { amount: f(us) })) + "</small>" : "") + "</div>";
   return '<div class="pr-kpi">' + k(t("Came in"), s.inc, prev && prev.inc, u.inc, true) + k(t("Went out"), s.exp, prev && prev.exp, u.exp, false) +
-    k(t("Bills"), s.bills, prev && prev.bills, u.bills, false) + k(t("Everyday"), s.day, prev && prev.day, u.day, false) + "</div>";
+    k(t("Recurring"), s.bills, prev && prev.bills, u.bills, false) + k(t("Non-recurring"), s.day, prev && prev.day, u.day, false) + "</div>";
 }
 /* Where it went: a dot names the category, the bar says who spent it */
 function catsBlock(m) {
@@ -170,16 +170,16 @@ function peopleBlock(m) {
 function daysBillsBlock(m) {
   const list = (rows) => '<ul class="pr-kv">' + rows.map(([k, v]) => "<li><span>" + k + "</span><b>" + v + "</b></li>").join("") + "</ul>";
   if (m.kind) return '<div class="pr-two">' + section(esc(t("Month by month")), "", list(monthRows(m))) +
-    section(esc(t("Bills")), esc(tn(m.billsN, "{n} payment, {amount}", "{n} payments, {amount}", { amount: f(m.s.bills) })), list(spanBillRows(m))) + "</div>";
+    section(esc(t("Recurring")), esc(tn(m.billsN, "{n} recurring payment, {amount}", "{n} recurring payments, {amount}", { amount: f(m.s.bills) })), list(spanBillRows(m))) + "</div>";
   return '<div class="pr-two">' +
-    section(esc(t("Day by day")), m.sc === "all" ? esc(t("household, without bills")) : esc(t("{name}, without bills", { name: pname(m.sc) })), list(dayRows(m))) +
-    section(esc(t("Bills")), esc(tn(m.billsN, "{n} payment, {amount}", "{n} payments, {amount}", { amount: f(m.s.bills) })), list(pdfBills(m))) + "</div>";
+    section(esc(t("Day by day")), m.sc === "all" ? esc(t("household, without recurring")) : esc(t("{name}, without recurring", { name: pname(m.sc) })), list(dayRows(m))) +
+    section(esc(t("Recurring")), esc(tn(m.billsN, "{n} recurring payment, {amount}", "{n} recurring payments, {amount}", { amount: f(m.s.bills) })), list(pdfBills(m))) + "</div>";
 }
 /* Bills on paper: against last month, next month's total, and its first bill on a line of its own */
 function pdfBills(m) {
   const rows = billRows(m), nx = m.next, next = rows[rows.length - 1];
   const out = rows.slice(1, -1);
-  out.push([next[0], nx.n ? esc(tn(nx.n, "{amount} in {n} bill", "{amount} in {n} bills", { amount: f(nx.sum) })) : next[1]]);
+  out.push([next[0], nx.n ? esc(tn(nx.n, "{amount} in {n} recurring payment", "{amount} in {n} recurring payments", { amount: f(nx.sum) })) : next[1]]);
   if (nx.n && nx.first) out.push([esc(t("First")), esc(t("{name} on {date}", { name: nx.first.n, date: dlab(nx.first.d) }))]);
   return out;
 }

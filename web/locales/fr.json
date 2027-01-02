@@ -1638,5 +1638,25 @@
   "other": "{n} catégories sur {total} dans la limite"
  },
  "Where you’d be today if you spent the same amount each day.": "Où vous en seriez aujourd’hui en dépensant le même montant chaque jour.",
- "Budget is for the whole household.": "Le budget vaut pour tout le foyer."
+ "Budget is for the whole household.": "Le budget vaut pour tout le foyer.",
+ "Non-recurring": "Non récurrents",
+ "No recurring payments": "Aucun paiement récurrent",
+ "Same recurring, same prices": "Mêmes paiements récurrents, mêmes prix",
+ "household, without recurring": "foyer, sans les récurrents",
+ "{name}, without recurring": "{name}, sans les récurrents",
+ "{n} recurring payment": {
+  "one": "{n} paiement récurrent",
+  "many": "{n} paiements récurrents",
+  "other": "{n} paiements récurrents"
+ },
+ "{amount} in {n} recurring payment": {
+  "one": "{amount} en {n} paiement récurrent",
+  "many": "{amount} en {n} paiements récurrents",
+  "other": "{amount} en {n} paiements récurrents"
+ },
+ "{n} recurring payment, {amount}": {
+  "one": "{n} paiement récurrent, {amount}",
+  "many": "{n} paiements récurrents, {amount}",
+  "other": "{n} paiements récurrents, {amount}"
+ }
 }

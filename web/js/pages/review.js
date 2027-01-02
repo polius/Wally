@@ -471,11 +471,11 @@ function tiles(m) {
   if (m.kind === "all") {
     // Nothing before all time: what a month comes to instead
     const tl = (label, cur) => '<div class="w-mrtile"><span>' + label + '</span><b class="amt">' + bigMoney(cur) + '</b><span class="w-mrd">' + t("{amount} a month", { amount: f(cur / m.nm) }) + "</span></div>";
-    return '<div class="w-mrtiles">' + tl(t("Came in"), s.inc) + tl(t("Went out"), s.exp) + tl(t("Bills"), s.bills) + tl(t("Everyday"), s.day) + "</div>";
+    return '<div class="w-mrtiles">' + tl(t("Came in"), s.inc) + tl(t("Went out"), s.exp) + tl(t("Recurring"), s.bills) + tl(t("Non-recurring"), s.day) + "</div>";
   }
   const tl = (label, cur, p, goodUp) => '<div class="w-mrtile"><span>' + label + '</span><b class="amt">' + bigMoney(cur) + "</b>" + (prev ? cmpPrev(cur, p, goodUp, PM) : "") + "</div>";
   return '<div class="w-mrtiles">' + tl(t("Came in"), s.inc, prev && prev.inc, true) + tl(t("Went out"), s.exp, prev && prev.exp, false) +
-    tl(t("Bills"), s.bills, prev && prev.bills, false) + tl(t("Everyday"), s.day, prev && prev.day, false) + "</div>";
+    tl(t("Recurring"), s.bills, prev && prev.bills, false) + tl(t("Non-recurring"), s.day, prev && prev.day, false) + "</div>";
 }
 /* "Same as September", "283 € less" */
 function cmpPrev(cur, prev, goodUp, month) {
@@ -589,9 +589,9 @@ export function dayRows(m) {
 /* Bills: this month, against the one before, and the next */
 export function billRows(m) {
   const PM = m.hasPrev ? monthOnly(m.pq) : null, nx = m.next;
-  const rows = [[t("In {month}", { month: monthOnly(m.q) }), tn(m.billsN, "{n} bill", "{n} bills") + " · " + f(m.s.bills)]];
-  if (PM) rows.push([t("Against {month}", { month: PM }), m.changes.length ? m.changes.slice(0, 2).map((x) => x.h).join(", ") + (m.changes.length > 2 ? " " + tn(m.changes.length - 2, "and {n} more", "and {n} more") : "") : t("Same bills, same prices")]);
-  rows.push([esc(monthOnly(m.nq)), nx.n ? (nx.first ? t("{amount}, first {name} on {date}", { amount: f(nx.sum), name: esc(nx.first.n), date: esc(dlab(nx.first.d)) }) : f(nx.sum)) : t("No bills")]);
+  const rows = [[t("In {month}", { month: monthOnly(m.q) }), tn(m.billsN, "{n} recurring payment", "{n} recurring payments") + " · " + f(m.s.bills)]];
+  if (PM) rows.push([t("Against {month}", { month: PM }), m.changes.length ? m.changes.slice(0, 2).map((x) => x.h).join(", ") + (m.changes.length > 2 ? " " + tn(m.changes.length - 2, "and {n} more", "and {n} more") : "") : t("Same recurring, same prices")]);
+  rows.push([esc(monthOnly(m.nq)), nx.n ? (nx.first ? t("{amount}, first {name} on {date}", { amount: f(nx.sum), name: esc(nx.first.n), date: esc(dlab(nx.first.d)) }) : f(nx.sum)) : t("No recurring payments")]);
   return rows;
 }
 /* A year or all time, month by month, as four facts */
@@ -605,8 +605,8 @@ export function monthRows(m) {
   return rows;
 }
 export function spanBillRows(m) {
-  const rows = [[m.kind === "year" ? t("In {month}", { month: String(m.sp.y) }) : t("Since {date}", { date: monthYear(+START.slice(0, 4), +START.slice(5, 7)) }), tn(m.billsN, "{n} bill", "{n} bills") + " · " + f(m.s.bills)]];
-  rows.push([t("Changes"), m.changes.length ? m.changes.slice(0, 2).map((x) => x.h).join(", ") + (m.changes.length > 2 ? " " + tn(m.changes.length - 2, "and {n} more", "and {n} more") : "") : t("Same bills, same prices")]);
+  const rows = [[m.kind === "year" ? t("In {month}", { month: String(m.sp.y) }) : t("Since {date}", { date: monthYear(+START.slice(0, 4), +START.slice(5, 7)) }), tn(m.billsN, "{n} recurring payment", "{n} recurring payments") + " · " + f(m.s.bills)]];
+  rows.push([t("Changes"), m.changes.length ? m.changes.slice(0, 2).map((x) => x.h).join(", ") + (m.changes.length > 2 ? " " + tn(m.changes.length - 2, "and {n} more", "and {n} more") : "") : t("Same recurring, same prices")]);
   rows.push([t("Every month now"), f(m.billNow)]);
   return rows;
 }
@@ -637,7 +637,7 @@ function desktop(m) {
   if (m.budget) html += sec("mr-bud", t("Budget"), budgetRows(m), '<span class="w-mrd">' + budgetHeadHtml(m.budget) + "</span>");
   if (couple()) { const sh = sharedText(m); html += sec("mr-ppl", t("Each of you"), '<div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>" + (sh ? '<p class="w-mrnote">' + sh + "</p>" : "")); }
   html += '<div class="w-mr2"><section class="w-mrcol" aria-labelledby="mr-days"><h2 id="mr-days">' + (m.kind ? t("Month by month") : t("Day by day")) + "</h2>" + kvList(m.kind ? monthRows(m) : dayRows(m)) + "</section>" +
-    '<section class="w-mrcol" aria-labelledby="mr-bills"><h2 id="mr-bills">' + t("Bills") + "</h2>" + kvList(m.kind ? spanBillRows(m) : billRows(m)) + "</section></div>";
+    '<section class="w-mrcol" aria-labelledby="mr-bills"><h2 id="mr-bills">' + t("Recurring") + "</h2>" + kvList(m.kind ? spanBillRows(m) : billRows(m)) + "</section></div>";
   html += sec("mr-know", t("Worth knowing"), knowTiles(m));
   html += '<footer class="w-mrf"><a class="w-btn ghost" href="' + (m.kind ? spanTx(m) : "/transactions?month=" + mkey(m.q)) + '" data-link>' + t("See transactions") + '</a><a class="w-btn primary" href="' + (m.kind ? spanSum(m) : "/?month=" + mkey(m.q)) + '" data-link>' + t("Open in Summary") + "</a></footer>";
   return html;
@@ -713,7 +713,7 @@ function phoneStory(m) {
   if (couple()) { const sh = sharedText(m); pages.push([t("Each of you"), '<h2 class="w-mrsh">' + t("Each of you") + '</h2><div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>" + (sh ? '<p class="w-mrnote">' + sh + "</p>" : "")]); }
   const dayT = m.kind ? t("Month by month") : t("Day by day");
   pages.push([dayT, '<h2 class="w-mrsh">' + dayT + '</h2><div class="w-mrcard">' + kvList(m.kind ? monthRows(m) : dayRows(m)) + "</div>" +
-    '<h2 class="w-mrsh sm">' + t("Bills") + '</h2><div class="w-mrcard">' + kvList(m.kind ? spanBillRows(m) : billRows(m)) + "</div>" +
+    '<h2 class="w-mrsh sm">' + t("Recurring") + '</h2><div class="w-mrcard">' + kvList(m.kind ? spanBillRows(m) : billRows(m)) + "</div>" +
     '<h2 class="w-mrsh sm">' + t("Worth knowing") + "</h2>" + knowTiles(m) +
     '<div class="w-mrsfoot"><a class="w-btn ghost" href="' + (m.kind ? spanTx(m) : "/transactions?month=" + mkey(m.q)) + '" data-link>' + t("See transactions") + '</a><a class="w-btn primary" href="' + (m.kind ? spanSum(m) : "/?month=" + mkey(m.q)) + '" data-link>' + t("Open in Summary") + "</a></div>"]);
   const bars = '<div class="w-story" aria-hidden="true">' + pages.map((x, i) => '<i class="' + (i <= story ? "on" : "") + '"></i>').join("") + "</div>";

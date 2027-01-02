@@ -1464,5 +1464,19 @@
   "other": "{total}개 카테고리 중 {n}개 한도 이내"
  },
  "Where you’d be today if you spent the same amount each day.": "매일 같은 금액을 쓴다면 오늘까지 쓰게 될 금액.",
- "Budget is for the whole household.": "예산은 가구 전체에 적용돼요."
+ "Budget is for the whole household.": "예산은 가구 전체에 적용돼요.",
+ "Non-recurring": "비정기",
+ "No recurring payments": "정기 결제 없음",
+ "Same recurring, same prices": "정기 결제도 금액도 그대로",
+ "household, without recurring": "가구, 정기 제외",
+ "{name}, without recurring": "{name}, 정기 제외",
+ "{n} recurring payment": {
+  "other": "정기 결제 {n}건"
+ },
+ "{amount} in {n} recurring payment": {
+  "other": "정기 결제 {n}건, {amount}"
+ },
+ "{n} recurring payment, {amount}": {
+  "other": "정기 결제 {n}건, {amount}"
+ }
 }
