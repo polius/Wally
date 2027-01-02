@@ -631,11 +631,11 @@ function desktop(m) {
   let html = header(m) +
     '<section class="w-mrs w-mrtop" aria-label="' + esc(t("Summary")) + '"><div class="w-mrhero"><div><span class="k">' + (s.net >= 0 ? t("Kept") : t("Overspent")) + '</span><div class="big amt' + (s.net < 0 ? " neg" : "") + '">' + bigMoney(Math.abs(s.net)) + "</div><p>" + m.head + "</p></div>" +
     keptBars(m) + "</div>" + tiles(m) + "</section>";
-  html += sec("mr-where", t("Where it went"), whereRows(m) + (couple() ? '<p class="w-mrnote" id="mr-shared">' + sharedText(m) + "</p>" : ""), splitKey());
+  html += sec("mr-where", t("Where it went"), whereRows(m), splitKey());
   if (m.cf) html += sec("mr-cf", t("Cashflow"), '<div class="w-mrcf" id="mr-cashflow"></div>');
   if (m.kind !== "all") html += sec("mr-chg", t("What changed"), changed(m));
   if (m.budget) html += sec("mr-bud", t("Budget"), budgetRows(m), '<span class="w-mrd">' + budgetHeadHtml(m.budget) + "</span>");
-  if (couple()) html += sec("mr-ppl", t("Each of you"), '<div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>");
+  if (couple()) { const sh = sharedText(m); html += sec("mr-ppl", t("Each of you"), '<div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>" + (sh ? '<p class="w-mrnote">' + sh + "</p>" : "")); }
   html += '<div class="w-mr2"><section class="w-mrcol" aria-labelledby="mr-days"><h2 id="mr-days">' + (m.kind ? t("Month by month") : t("Day by day")) + "</h2>" + kvList(m.kind ? monthRows(m) : dayRows(m)) + "</section>" +
     '<section class="w-mrcol" aria-labelledby="mr-bills"><h2 id="mr-bills">' + t("Bills") + "</h2>" + kvList(m.kind ? spanBillRows(m) : billRows(m)) + "</section></div>";
   html += sec("mr-know", t("Worth knowing"), knowTiles(m));
@@ -643,19 +643,26 @@ function desktop(m) {
   return html;
 }
 
-/* Shared costs this month, and who paid them */
-export function sharedText(m) {
-  const { a, b } = m, by = {};
-  let n = 0, tot = 0;
+/* Shared costs in the period, and who paid them. Totals are full amounts (household). */
+export function sharedSummary(m) {
+  const by = {};
+  let n = 0, tot = 0, unknown = 0;
   for (const x of state.tx) {
-    if (x.p !== null || x.type !== "expense" || x.d < a || x.d > b) continue;
+    if (x.p !== null || x.type !== "expense" || x.d < m.a || x.d > m.b) continue;
     n++; tot += x.a;
-    if (x.by) by[x.by] = (by[x.by] || 0) + x.a;
+    if (x.by == null) unknown += x.a;
+    else { const k = String(x.by); by[k] = (by[k] || 0) + x.a; }
   }
-  if (!n) return m.kind ? t("No shared costs.") : t("No shared costs this month.");
+  return { n, tot, by, unknown };
+}
+export function sharedText(m) {
+  const { n, tot, by, unknown } = sharedSummary(m);
+  if (!n || m.sc !== "all") return "";
   let text = tn(n, "{amount} in {n} shared cost.", "{amount} in {n} shared costs.", { amount: f(tot) });
-  const payers = state.people.filter((p) => by[String(p.id)]).map((p) => t("{name} paid {amount}", { name: esc(p.name), amount: f(by[String(p.id)]) }));
-  if (payers.length) text += " " + payers.join(", ") + ".";
+  if (unknown < 0.005) {
+    const payers = state.people.filter((p) => by[String(p.id)]).map((p) => t("{name} paid {amount}", { name: esc(p.name), amount: f(by[String(p.id)]) }));
+    if (payers.length) text += " " + payers.join(", ") + ".";
+  }
   return text;
 }
 
@@ -699,12 +706,11 @@ function phoneStory(m) {
   const top = keys.length ? c[keys[0]] : 1;
   pages.push([t("Where it went"), '<h2 class="w-mrsh">' + t("Where it went") + "</h2>" + splitKey() +
     (keys.length ? '<div class="w-mrcard">' + keys.slice(0, 6).map((k) => '<a class="w-mrpw" href="' + catHref(m, k) + '" data-link><span class="top">' + tile(k, 30) + "<b>" + catName(k) + '</b><span class="amt">' + f(c[k]) + "</span></span>" +
-      splitBar(m, k, ((c[k] / top) * 100).toFixed(1)) + vsUsual(m, k) + "</a>").join("") + "</div>" : '<p class="w-hint">' + (m.kind ? t("No spending.") : t("No spending this month.")) + "</p>") +
-    (couple() ? '<p class="w-mrnote">' + sharedText(m) + "</p>" : "")]);
+      splitBar(m, k, ((c[k] / top) * 100).toFixed(1)) + vsUsual(m, k) + "</a>").join("") + "</div>" : '<p class="w-hint">' + (m.kind ? t("No spending.") : t("No spending this month.")) + "</p>")]);
   if (m.cf) pages.push([t("Cashflow"), '<h2 class="w-mrsh">' + t("Cashflow") + '</h2><div class="w-mrcf w-mrcf-ph" id="mr-cashflow-p"></div>']);
   if (m.kind !== "all") pages.push([t("What changed"), '<h2 class="w-mrsh">' + t("What changed") + "</h2>" + changed(m)]);
   if (m.budget) pages.push([t("Budget"), budgetPhone(m)]);
-  if (couple()) pages.push([t("Each of you"), '<h2 class="w-mrsh">' + t("Each of you") + '</h2><div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>"]);
+  if (couple()) { const sh = sharedText(m); pages.push([t("Each of you"), '<h2 class="w-mrsh">' + t("Each of you") + '</h2><div class="w-mrpcs">' + state.people.map((p) => person(m, String(p.id))).join("") + "</div>" + (sh ? '<p class="w-mrnote">' + sh + "</p>" : "")]); }
   const dayT = m.kind ? t("Month by month") : t("Day by day");
   pages.push([dayT, '<h2 class="w-mrsh">' + dayT + '</h2><div class="w-mrcard">' + kvList(m.kind ? monthRows(m) : dayRows(m)) + "</div>" +
     '<h2 class="w-mrsh sm">' + t("Bills") + '</h2><div class="w-mrcard">' + kvList(m.kind ? spanBillRows(m) : billRows(m)) + "</div>" +

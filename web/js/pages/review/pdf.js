@@ -94,7 +94,7 @@ function catsBlock(m) {
   }
   const sub = m.kind ? (m.kind === "year" && m.hasPrev ? t("against {year}", { year: m.PY }) : "") : u.n ? t("against the {n} months before", { n: u.n }) : "";
   return section(esc(t("Where it went")), esc(sub),
-    '<div class="pr-cat' + (m.kind ? " long" : "") + '">' + rows + "</div>" + (couple() ? '<p class="pr-note">' + sharedText(m) + "</p>" : ""), "", splitKey());
+    '<div class="pr-cat' + (m.kind ? " long" : "") + '">' + rows + "</div>", "", splitKey());
 }
 /* Cashflow: the two-sided diagram, drawn with the report's own inks and colours */
 function cashflowBlock(m) {
@@ -151,11 +151,10 @@ function peopleBlock(m) {
   const { a, b } = m, PM = before(m);
   const cards = state.people.map((p) => {
     const key = String(p.id), tt = totals(a, b, key);
-    let own = 0, paid = 0;
+    let own = 0;
     for (const x of state.tx) {
       if (x.type !== "expense" || x.d < a || x.d > b) continue;
       if (x.p === key) own += x.a;
-      if (x.p === null && x.by === key) paid += x.a;
     }
     const pe = !m.hasPrev ? null : m.kind ? totals(m.pa, m.pb, key).exp : totals(ds(m.pq[0], m.pq[1], 1), ds(m.pq[0], m.pq[1], dim(m.pq[0], m.pq[1])), key).exp;
     const kept = tt.net >= 0;
@@ -163,9 +162,10 @@ function peopleBlock(m) {
     return '<div class="pr-person"><div class="pr-ph">' + avatar(key) + "<b>" + esc(p.name) + '</b><span class="pr-kept ' + (kept ? "good" : "bad") + '">' +
       esc(kept ? (tt.inc ? t("Kept {amount} · {pct}", { amount: f(tt.net), pct: pct(tt.rate) }) : t("Nothing spent")) : t("Over by {amount}", { amount: f(-tt.net) })) + "</span></div>" +
       '<ul class="pr-facts">' + li(t("Earned"), f(tt.inc)) + li(t("Spent, with their share"), f(tt.exp)) + li(t("On their own"), f(own)) + li(t("Their share of shared costs"), f(tt.exp - own)) +
-      li(t("Paid for shared costs"), f(paid)) + (pe !== null ? "<li><span>" + esc(t("Against {month}", { month: PM })) + "</span>" + short(tt.exp, pe) + "</li>" : "") + "</ul></div>";
+      (pe !== null ? "<li><span>" + esc(t("Against {month}", { month: PM })) + "</span>" + short(tt.exp, pe) + "</li>" : "") + "</ul></div>";
   }).join("");
-  return section(esc(t("Each of you")), esc(t("spending includes each person’s share of shared costs")), '<div class="pr-people n' + Math.min(state.people.length, 3) + '">' + cards + "</div>");
+  const sh = sharedText(m);
+  return section(esc(t("Each of you")), esc(t("spending includes each person’s share of shared costs")), '<div class="pr-people n' + Math.min(state.people.length, 3) + '">' + cards + "</div>" + (sh ? '<p class="pr-note">' + sh + "</p>" : ""));
 }
 function daysBillsBlock(m) {
   const list = (rows) => '<ul class="pr-kv">' + rows.map(([k, v]) => "<li><span>" + k + "</span><b>" + v + "</b></li>").join("") + "</ul>";

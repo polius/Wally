@@ -109,7 +109,7 @@ try {
       const spent = euros(await cards.nth(i).locator(".w-mrkv").nth(1).locator("b").textContent());
       ok(near(spent, M.people[id].expense / 100), "review: person " + id + " spent matches the API by share (" + spent + " vs " + (M.people[id].expense / 100).toFixed(2) + ")");
     }
-    const shared = await page.textContent("#mr-shared");
+    const shared = await page.textContent('[aria-labelledby="mr-ppl"] .w-mrnote');
     ok(/shared cost/.test(shared) && !/owed|closed even/.test(shared), "review: shared costs and who paid them, no who-owed-whom (" + shared.slice(0, 90) + "…)");
     await shot(page, "review-1440", true);
 
