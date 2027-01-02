@@ -659,12 +659,14 @@ export function sharedText(m) {
   return text;
 }
 
+const shareOf = (v, total) => (total > 0 && v / total < 0.005 ? "<" + pct(0.01) : pct(total > 0 ? v / total : 0));
+const catTip = (m, k, label) => "<b>" + catName(k) + ", " + esc(label) + " · " + esc(t("{pct} of spending", { pct: shareOf(m.c[k], m.s.exp) })) + "</b>" +
+  splitParts(m, k).map((p) => row(p.cls === "sh" ? t("Shared") : esc(pname(p.id)), f(p.v) + " · " + shareOf(p.v, m.c[k]))).join("");
 function wireDesktop(m) {
   if (m.kind) {
     root.querySelectorAll("[data-cat]").forEach((x) => {
       const k = x.dataset.cat;
-      hover(x, () => "<b>" + catName(k) + ", " + esc(spanTitle(m)) + "</b>" + splitParts(m, k).map((p) => row(p.cls === "sh" ? t("Shared") : esc(pname(p.id)), f(p.v))).join("") +
-        (m.hasPrev ? row(esc(m.PY), f(m.cp[k] || 0)) : ""));
+      hover(x, () => catTip(m, k, spanTitle(m)) + (m.hasPrev ? row(esc(m.PY), f(m.cp[k] || 0)) : ""));
     });
     root.querySelectorAll("[data-mrm]").forEach((x) => {
       const h = m.hist.find((y) => y.key === x.dataset.mrm);
@@ -677,8 +679,7 @@ function wireDesktop(m) {
   const PM = monthOnly(m.pq), M = monthOnly(m.q);
   root.querySelectorAll("[data-cat]").forEach((x) => {
     const k = x.dataset.cat;
-    hover(x, () => "<b>" + catName(k) + ", " + esc(M) + "</b>" + splitParts(m, k).map((p) => row(p.cls === "sh" ? t("Shared") : esc(pname(p.id)), f(p.v))).join("") +
-      (m.hasPrev ? row(esc(PM), f(m.cp[k] || 0)) : "") + (m.u.n ? row(t("Usual"), f(m.cu[k] || 0)) : ""));
+    hover(x, () => catTip(m, k, M) + (m.hasPrev ? row(esc(PM), f(m.cp[k] || 0)) : "") + (m.u.n ? row(t("Usual"), f(m.cu[k] || 0)) : ""));
   });
   root.querySelectorAll("[data-mrm]").forEach((x) => {
     const h = m.hist.find((y) => mkey(y.q) === x.dataset.mrm);

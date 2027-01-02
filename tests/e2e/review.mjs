@@ -139,7 +139,8 @@ try {
     ok((await page.textContent("#mr-title")).includes(String(lastClosed[0])), "review: a month not over yet shows the last closed one");
     // Tooltips and links
     await page.hover(".w-mrev a.w-mrwrow >> nth=0");
-    ok(await page.locator("#tip.on").count() === 1 && (await page.textContent("#tip")).includes("Usual"), "tooltip: a category says spent, last month and usual");
+    const tipText = await page.textContent("#tip");
+    ok(await page.locator("#tip.on").count() === 1 && tipText.includes("Usual") && tipText.includes("of spending") && (tipText.match(/%/g) || []).length >= 2, "tooltip: a category shows its spending share, the split percentages, last month and usual");
     const cat0 = await page.getAttribute(".w-mrev a.w-mrwrow >> nth=0", "data-cat");
     await page.click(".w-mrev a.w-mrwrow >> nth=0");
     await page.waitForURL("**/transactions?**");
